@@ -1,5 +1,7 @@
 package com.techullurgy.dosthman.shared.screens.workspace.sections
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,16 +10,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,11 +30,21 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.techullurgy.dosthman.domain.models.ContentType
+import com.techullurgy.dosthman.shared.screens.workspace.components.PillTabRow
 import com.techullurgy.dosthman.shared.screens.workspace.viewmodels.HttpResponseSectionViewModel
+import com.techullurgy.dosthman.shared.theme.DosthManError
+import com.techullurgy.dosthman.shared.theme.DosthManInfo
+import com.techullurgy.dosthman.shared.theme.DosthManPill
+import com.techullurgy.dosthman.shared.theme.DosthManSuccess
+import com.techullurgy.dosthman.shared.theme.DosthManWarning
 import com.techullurgy.dosthman.shared.uimodels.UiHttpResponse
 import com.techullurgy.dosthman.shared.uimodels.UiHttpStatusCode
 
@@ -78,22 +91,18 @@ private fun ResponseDataContent(
             contentType = response.contentType,
         )
 
-        PrimaryTabRow(selectedTabIndex = selectedTab.ordinal) {
-            ResponseTab.entries.forEach { tab ->
-                Tab(
-                    selected = selectedTab == tab,
-                    onClick = { selectedTab = tab },
-                    text = {
-                        val count = when (tab) {
-                            ResponseTab.Body -> 0
-                            ResponseTab.ResponseHeaders -> response.responseHeaders.size
-                            ResponseTab.RequestHeaders -> response.requestHeaders.size
-                        }
-                        Text(if (count > 0) "${tab.label} ($count)" else tab.label)
-                    },
-                )
-            }
-        }
+        PillTabRow(
+            labels = ResponseTab.entries.map { tab ->
+                val count = when (tab) {
+                    ResponseTab.Body -> 0
+                    ResponseTab.ResponseHeaders -> response.responseHeaders.size
+                    ResponseTab.RequestHeaders -> response.requestHeaders.size
+                }
+                if (count > 0) "${tab.label} ($count)" else tab.label
+            },
+            selectedIndex = selectedTab.ordinal,
+            onSelect = { selectedTab = ResponseTab.entries[it] },
+        )
 
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             when (selectedTab) {
@@ -121,23 +130,53 @@ private fun ResponseMetaBar(
     contentType: ContentType,
     modifier: Modifier = Modifier,
 ) {
+    val statusColor = statusColorFor(statusCode.code)
+
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Adjust property access to match your UiHttpStatusCode definition
-        Text(
-            text = statusCode.toString(),
-            style = MaterialTheme.typography.labelLarge,
-        )
-        Text(
-            text = "${timeTaken} ms",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
+        // Colour-coded status pill
+        Box(
+            modifier = Modifier
+                .clip(DosthManPill)
+                .background(statusColor.copy(alpha = 0.16f))
+                .border(1.dp, statusColor.copy(alpha = 0.5f), DosthManPill)
+                .padding(horizontal = 12.dp, vertical = 5.dp),
+        ) {
+            Text(
+                text = statusCode.toString(),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = statusColor,
+            )
+        }
+        MetaChip(text = "$timeTaken ms")
+        MetaChip(
             text = contentType.toString(),
+            modifier = Modifier.weight(1f, fill = false),
+        )
+    }
+}
+
+private fun statusColorFor(code: Int): Color = when (code) {
+    in 200..299 -> DosthManSuccess
+    in 300..399 -> DosthManInfo
+    in 400..499 -> DosthManWarning
+    else -> DosthManError
+}
+
+@Composable
+private fun MetaChip(text: String, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .clip(DosthManPill)
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+    ) {
+        Text(
+            text = text,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
@@ -176,8 +215,10 @@ private fun ResponseBodyViewer(
         SelectionContainer(
             modifier = modifier
                 .fillMaxSize()
+                .clip(RoundedCornerShape(16.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerLowest)
                 .verticalScroll(rememberScrollState())
-                .padding(vertical = 8.dp),
+                .padding(12.dp),
         ) {
             Text(
                 text = content,
@@ -247,10 +288,30 @@ private fun EmptyResponseState(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = "Send a request to see the response",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(64.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+                    .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "⇄",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            Text(
+                text = "Send a request to see the response",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -265,10 +326,27 @@ private fun FailureResponseState(
             .padding(16.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = message,
-            color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        Column(
+            modifier = Modifier
+                .clip(RoundedCornerShape(18.dp))
+                .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.35f))
+                .border(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.4f), RoundedCornerShape(18.dp))
+                .padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = "Request failed",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.error,
+            )
+            Text(
+                text = message,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
 }

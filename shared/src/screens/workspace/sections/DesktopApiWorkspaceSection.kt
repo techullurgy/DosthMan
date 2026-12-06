@@ -1,14 +1,18 @@
 package com.techullurgy.dosthman.shared.screens.workspace.sections
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.ViewModelStoreProvider
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
@@ -158,49 +162,82 @@ private fun DesktopTabWorkspace(
 ) {
     val editableRequest = requestViewModel.editableHttpRequest
 
-    Column(modifier = modifier) {
+    Column(
+        modifier = modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
         if (editableRequest != null) {
             val requestName = tabViewModel.savedRequestName?.takeIf { it.isNotBlank() } ?: "Untitled Request"
-            Row(
+
+            // Title card: request name + command bar
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainer)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                EditableText(
-                    text = requestName,
-                    onTextChange = { tabViewModel.saveName(it) },
-                    textStyle = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f),
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary),
+                    )
+                    EditableText(
+                        text = requestName,
+                        onTextChange = { tabViewModel.saveName(it) },
+                        textStyle = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.SemiBold,
+                        ),
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+
+                WorkspaceUrlBar(
+                    editableHttpRequest = editableRequest,
+                    isSending = requestViewModel.isSending,
+                    isSaveable = tabViewModel.isSaveable,
+                    onSend = { requestViewModel.send() },
+                    onSave = { tabViewModel.save() },
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
-            HorizontalDivider()
-
-            WorkspaceUrlBar(
-                editableHttpRequest = editableRequest,
-                isSending = requestViewModel.isSending,
-                isSaveable = tabViewModel.isSaveable,
-                onSend = { requestViewModel.send() },
-                onSave = { tabViewModel.save() },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-            )
-            HorizontalDivider()
         }
 
-        Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+        Row(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            // Request card
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    .padding(4.dp),
+            ) {
                 RequestSection(
                     viewModel = requestViewModel,
                     modifier = Modifier.fillMaxSize(),
                 )
             }
 
-            VerticalDivider()
-
-            Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+            // Response card
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    .padding(4.dp),
+            ) {
                 ResponseSection(
                     viewModel = responseViewModel,
                     modifier = Modifier.fillMaxSize(),

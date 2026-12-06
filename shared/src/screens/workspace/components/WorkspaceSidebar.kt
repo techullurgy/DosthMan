@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -20,6 +21,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -30,12 +32,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.techullurgy.dosthman.domain.HttpRequestPersistentStorage
 import com.techullurgy.dosthman.domain.models.SavedHttpRequest
 import com.techullurgy.dosthman.shared.HttpRequestDraftStore
+import com.techullurgy.dosthman.shared.theme.DosthManPill
 import com.techullurgy.dosthman.shared.screens.workspace.core.LocalRequestsTabsSynchronizer
 import com.techullurgy.dosthman.shared.uimodels.UiHttpMethod
 import com.techullurgy.dosthman.shared.uimodels.toUiHttpRequest
@@ -99,28 +104,42 @@ internal fun WorkspaceSidebar(
     Column(
         modifier = modifier
             .fillMaxHeight()
-            .background(MaterialTheme.colorScheme.surface)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
     ) {
         // Sidebar Header
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .padding(start = 16.dp, end = 12.dp, top = 14.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text(
-                text = "Requests",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-            )
-            IconButton(
-                onClick = onNewRequest,
-                modifier = Modifier.size(32.dp),
+            Column {
+                Text(
+                    text = "Requests",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = "${savedRequests.size} saved",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.outline,
+                )
+            }
+            // Circular accent "+" button
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary)
+                    .clickable(onClick = onNewRequest),
+                contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = "+",
                     style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onPrimary,
                 )
             }
         }
@@ -136,14 +155,28 @@ internal fun WorkspaceSidebar(
                         style = MaterialTheme.typography.bodySmall,
                     )
                 },
+                leadingIcon = {
+                    Text(
+                        text = "⌕",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.outline,
+                    )
+                },
                 singleLine = true,
+                shape = DosthManPill,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Color.Transparent,
+                    unfocusedBorderColor = Color.Transparent,
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
             )
         }
 
-        HorizontalDivider(modifier = Modifier.padding(top = 4.dp))
+        Spacer(Modifier.height(4.dp))
 
         if (filteredOpenedTabs.isEmpty() && filteredUnOpenedSavedRequests.isEmpty()) {
             Box(
@@ -188,11 +221,12 @@ internal fun WorkspaceSidebar(
                 if (filteredOpenedTabs.isNotEmpty()) {
                     item(key = "header_opened_tabs") {
                         Text(
-                            text = "Opened Tabs (${filteredOpenedTabs.size})",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            text = "OPENED TABS · ${filteredOpenedTabs.size}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            letterSpacing = 1.sp,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                         )
                     }
 
@@ -213,11 +247,12 @@ internal fun WorkspaceSidebar(
                 if (filteredUnOpenedSavedRequests.isNotEmpty()) {
                     item(key = "header_saved_tabs") {
                         Text(
-                            text = "Saved Requests (${filteredUnOpenedSavedRequests.size})",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            text = "SAVED REQUESTS · ${filteredUnOpenedSavedRequests.size}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.outline,
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            letterSpacing = 1.sp,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                         )
                     }
 
@@ -275,29 +310,48 @@ private fun SidebarRequestItem(
     }
 
     val backgroundColor = if (isSelected) {
-        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+        MaterialTheme.colorScheme.surfaceContainerHighest
     } else {
-        MaterialTheme.colorScheme.surface
+        Color.Transparent
     }
 
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 2.dp)
-            .clip(RoundedCornerShape(6.dp))
+            .padding(horizontal = 8.dp, vertical = 3.dp)
+            .clip(RoundedCornerShape(14.dp))
             .background(backgroundColor)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 8.dp),
+            .clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Method Badge
-        Text(
-            text = method.name.uppercase(),
-            color = method.color,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.width(44.dp),
+        // Selected accent bar
+        Box(
+            modifier = Modifier
+                .padding(start = 4.dp)
+                .width(3.dp)
+                .height(28.dp)
+                .clip(DosthManPill)
+                .background(if (isSelected) method.color else Color.Transparent),
         )
+
+        Spacer(Modifier.width(8.dp))
+
+        // Method Badge (pill)
+        Box(
+            modifier = Modifier
+                .width(56.dp)
+                .clip(DosthManPill)
+                .background(method.color.copy(alpha = 0.16f))
+                .padding(vertical = 3.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = method.name.uppercase(),
+                color = method.color,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.ExtraBold,
+            )
+        }
 
         // Request Name & URL
         Column(

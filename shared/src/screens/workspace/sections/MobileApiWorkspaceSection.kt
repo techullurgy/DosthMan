@@ -1,5 +1,9 @@
 package com.techullurgy.dosthman.shared.screens.workspace.sections
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +36,7 @@ import androidx.lifecycle.viewmodel.ViewModelStoreProvider
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import com.techullurgy.dosthman.shared.components.EditableText
+import com.techullurgy.dosthman.shared.screens.workspace.components.PillTabRow
 import com.techullurgy.dosthman.shared.screens.workspace.components.EmptyWorkspaceContent
 import com.techullurgy.dosthman.shared.screens.workspace.components.SlidingContainer
 import com.techullurgy.dosthman.shared.screens.workspace.components.WorkspaceSidebar
@@ -189,13 +194,18 @@ private fun MobileTabWorkspace(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                IconButton(
-                    onClick = onToggleSidebar,
-                    modifier = Modifier.size(36.dp),
+                Box(
+                    modifier = Modifier
+                        .size(38.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                        .clickable(onClick = onToggleSidebar),
+                    contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = "☰",
                         style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
 
@@ -224,31 +234,27 @@ private fun MobileTabWorkspace(
             HorizontalDivider()
         }
 
-        PrimaryTabRow(selectedTabIndex = activeTab.ordinal) {
-            MobileWorkspaceTab.entries.forEach { tab ->
-                Tab(
-                    selected = activeTab == tab,
-                    onClick = { activeTab = tab },
-                    text = {
-                        val text = when (tab) {
-                            MobileWorkspaceTab.Request -> {
-                                val count = (editableRequest?.params?.size ?: 0) +
-                                    (editableRequest?.headers?.size ?: 0)
-                                if (count > 0) "Request ($count)" else "Request"
-                            }
-                            MobileWorkspaceTab.Response -> {
-                                when (val resp = responseViewModel.response) {
-                                    is UiHttpResponse.Data -> "Response (${resp.statusCode.code})"
-                                    is UiHttpResponse.Failure -> "Response (Error)"
-                                    null -> if (responseViewModel.isLoading) "Response (...)" else "Response"
-                                }
-                            }
+        PillTabRow(
+            labels = MobileWorkspaceTab.entries.map { tab ->
+                when (tab) {
+                    MobileWorkspaceTab.Request -> {
+                        val count = (editableRequest?.params?.size ?: 0) +
+                            (editableRequest?.headers?.size ?: 0)
+                        if (count > 0) "Request ($count)" else "Request"
+                    }
+                    MobileWorkspaceTab.Response -> {
+                        when (val resp = responseViewModel.response) {
+                            is UiHttpResponse.Data -> "Response (${resp.statusCode.code})"
+                            is UiHttpResponse.Failure -> "Response (Error)"
+                            null -> if (responseViewModel.isLoading) "Response (...)" else "Response"
                         }
-                        Text(text)
-                    },
-                )
-            }
-        }
+                    }
+                }
+            },
+            selectedIndex = activeTab.ordinal,
+            onSelect = { activeTab = MobileWorkspaceTab.entries[it] },
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+        )
 
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             when (activeTab) {

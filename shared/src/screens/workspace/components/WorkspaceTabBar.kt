@@ -1,15 +1,19 @@
 package com.techullurgy.dosthman.shared.screens.workspace.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.IconButton
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryScrollableTabRow
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -17,14 +21,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.techullurgy.dosthman.domain.HttpRequestPersistentStorage
 import com.techullurgy.dosthman.shared.components.EditableText
+import com.techullurgy.dosthman.shared.theme.DosthManPill
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
-
+/**
+ * Horizontal strip of pill-shaped request tabs followed by a circular "+" button.
+ */
 @Composable
 internal fun WorkspaceTabBar(
     openedTabs: List<String>,
@@ -35,16 +44,18 @@ internal fun WorkspaceTabBar(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (openedTabs.isNotEmpty()) {
-            val selectedIndex = openedTabs.indexOf(selectedTab).coerceAtLeast(0)
-            PrimaryScrollableTabRow(
-                selectedTabIndex = selectedIndex,
-                edgePadding = 8.dp,
-                divider = {},
-                modifier = Modifier.weight(1f),
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 openedTabs.forEach { tabKey ->
                     WorkspaceTabItem(
@@ -56,24 +67,35 @@ internal fun WorkspaceTabBar(
                 }
             }
         } else {
-            Box(modifier = Modifier.weight(1f).padding(horizontal = 12.dp)) {
+            Box(modifier = Modifier.weight(1f).padding(horizontal = 8.dp)) {
                 Text(
                     text = "No open tabs",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.outline,
                 )
             }
         }
 
-        IconButton(
-            onClick = onAddTab,
-            modifier = Modifier.padding(horizontal = 8.dp),
+        Spacer(Modifier.width(8.dp))
+
+        // Circular tonal "+" button
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .clip(DosthManPill)
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                .clickable(onClick = onAddTab),
+            contentAlignment = Alignment.Center,
         ) {
-            Text("+", style = MaterialTheme.typography.titleLarge)
+            Text(
+                text = "+",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+            )
         }
     }
 }
-
 
 @Composable
 private fun WorkspaceTabItem(
@@ -87,34 +109,72 @@ private fun WorkspaceTabItem(
     val savedName by storage.savedRequestName(tabKey).collectAsState(initial = null)
     val tabTitle = savedName?.takeIf { it.isNotBlank() } ?: "Tab $tabKey"
 
-    Tab(
-        selected = isSelected,
-        onClick = { onSelectTab(tabKey) },
-        text = {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                EditableText(
-                    text = tabTitle,
-                    onTextChange = { newName ->
-                        coroutineScope.launch {
-                            storage.saveName(tabKey, newName)
-                        }
-                    },
-                    singleLine = true,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                IconButton(
-                    onClick = { onCloseTab(tabKey) },
-                    modifier = Modifier.size(18.dp),
-                ) {
-                    Text(
-                        text = "✕",
-                        style = MaterialTheme.typography.labelSmall,
-                    )
+    val containerColor = if (isSelected) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceContainer
+    }
+    val contentColor = if (isSelected) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
+    Row(
+        modifier = Modifier
+            .clip(DosthManPill)
+            .background(containerColor)
+            .border(
+                width = 1.dp,
+                color = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+                else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                shape = DosthManPill,
+            )
+            .clickable { onSelectTab(tabKey) }
+            .padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        // Accent dot marks the active tab
+        Box(
+            modifier = Modifier
+                .size(6.dp)
+                .clip(DosthManPill)
+                .background(
+                    if (isSelected) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+                ),
+        )
+
+        EditableText(
+            text = tabTitle,
+            onTextChange = { newName ->
+                coroutineScope.launch {
+                    storage.saveName(tabKey, newName)
                 }
-            }
-        },
-    )
+            },
+            singleLine = true,
+            overflow = TextOverflow.Ellipsis,
+            textStyle = MaterialTheme.typography.labelLarge.copy(
+                color = contentColor,
+                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+            ),
+            modifier = Modifier,
+        )
+
+        // Close chip
+        Box(
+            modifier = Modifier
+                .size(20.dp)
+                .clip(DosthManPill)
+                .clickable { onCloseTab(tabKey) },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = "✕",
+                style = MaterialTheme.typography.labelSmall,
+                color = contentColor.copy(alpha = 0.7f),
+            )
+        }
+    }
 }

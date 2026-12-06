@@ -1,5 +1,7 @@
 package com.techullurgy.dosthman.shared.screens.workspace.sections
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,8 +16,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
@@ -31,7 +36,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.draw.clip
 import com.techullurgy.dosthman.shared.modifiers.preserveFocusOnTapBounds
+import com.techullurgy.dosthman.shared.screens.workspace.components.PillTabRow
 import com.techullurgy.dosthman.shared.screens.workspace.viewmodels.HttpRequestSectionViewModel
 import com.techullurgy.dosthman.shared.uimodels.EditableKeyValueItem
 import com.techullurgy.dosthman.shared.uimodels.EditableHttpRequest
@@ -72,22 +79,18 @@ private fun RequestSectionContent(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        PrimaryTabRow(selectedTabIndex = selectedTab.ordinal) {
-            RequestTab.entries.forEach { tab ->
-                Tab(
-                    selected = selectedTab == tab,
-                    onClick = { selectedTab = tab },
-                    text = {
-                        val count = when (tab) {
-                            RequestTab.Params -> request.params.size
-                            RequestTab.Headers -> request.headers.size
-                            RequestTab.Body -> 0
-                        }
-                        Text(if (count > 0) "${tab.label} ($count)" else tab.label)
-                    },
-                )
-            }
-        }
+        PillTabRow(
+            labels = RequestTab.entries.map { tab ->
+                val count = when (tab) {
+                    RequestTab.Params -> request.params.size
+                    RequestTab.Headers -> request.headers.size
+                    RequestTab.Body -> 0
+                }
+                if (count > 0) "${tab.label} ($count)" else tab.label
+            },
+            selectedIndex = selectedTab.ordinal,
+            onSelect = { selectedTab = RequestTab.entries[it] },
+        )
 
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             when (selectedTab) {
@@ -150,13 +153,21 @@ private fun KeyValueRow(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(start = 4.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Checkbox(
             checked = item.enabled,
             onCheckedChange = { item.enabled = it },
+            colors = CheckboxDefaults.colors(
+                checkedColor = MaterialTheme.colorScheme.primary,
+                uncheckedColor = MaterialTheme.colorScheme.outline,
+            ),
         )
 
         OutlinedTextField(
@@ -177,8 +188,12 @@ private fun KeyValueRow(
                 .preserveFocusOnTapBounds(),
         )
 
-        TextButton(onClick = onRemove) {
-            // Icon(Icons.Default.Delete, contentDescription = "Remove")
+        TextButton(
+            onClick = onRemove,
+            colors = ButtonDefaults.textButtonColors(
+                contentColor = MaterialTheme.colorScheme.error,
+            ),
+        ) {
             Text("Remove")
         }
     }

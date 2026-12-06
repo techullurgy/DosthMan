@@ -3,6 +3,8 @@ package com.techullurgy.dosthman.shared.theme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.graphics.Color
 
+// Layered-glass palette: brand orange accent on deep warm charcoal, with
+// stacked surface tones so panels read as floating cards without hard dividers.
 val DosthManPrimary = Color(0xFFF24C00)
 val DosthManOnPrimary = Color(0xFF1E0700)
 val DosthManPrimaryContainer = Color(0xFF5A1C00)
@@ -10,24 +12,40 @@ val DosthManOnPrimaryContainer = Color(0xFFFFDBCF)
 
 val DosthManSecondary = Color(0xFFE7BEAF)
 val DosthManOnSecondary = Color(0xFF442A20)
-val DosthManSecondaryContainer = Color(0xFF5D3F35)
+val DosthManSecondaryContainer = Color(0xFF3A2A24)
 val DosthManOnSecondaryContainer = Color(0xFFFFDBCF)
 
-val DosthManBackground = Color(0xFF121110)
+val DosthManTertiary = Color(0xFF41ECC4)
+val DosthManOnTertiary = Color(0xFF021712)
+val DosthManTertiaryContainer = Color(0xFF064133)
+val DosthManOnTertiaryContainer = Color(0xFFBEF9EB)
+
+val DosthManBackground = Color(0xFF0D0C0B)
 val DosthManOnBackground = Color(0xFFF5F2F0)
 
-val DosthManSurface = Color(0xFF1A1816)
+val DosthManSurface = Color(0xFF151311)
 val DosthManOnSurface = Color(0xFFF5F2F0)
-val DosthManSurfaceVariant = Color(0xFF262320)
-val DosthManOnSurfaceVariant = Color(0xFFD8C2B8)
+val DosthManSurfaceVariant = Color(0xFF221F1C)
+val DosthManOnSurfaceVariant = Color(0xFFCDB9AF)
 
-val DosthManOutline = Color(0xFF9E8D85)
-val DosthManOutlineVariant = Color(0xFF4C4541)
+val DosthManSurfaceContainerLowest = Color(0xFF090807)
+val DosthManSurfaceContainerLow = Color(0xFF151311)
+val DosthManSurfaceContainer = Color(0xFF1B1916)
+val DosthManSurfaceContainerHigh = Color(0xFF232019)
+val DosthManSurfaceContainerHighest = Color(0xFF2D2924)
+
+val DosthManOutline = Color(0xFF8F7E76)
+val DosthManOutlineVariant = Color(0xFF3B3430)
 
 val DosthManError = Color(0xFFFFB4AB)
 val DosthManOnError = Color(0xFF690005)
-val DosthManErrorContainer = Color(0xFF93000A)
+val DosthManErrorContainer = Color(0xFF4A0A10)
 val DosthManOnErrorContainer = Color(0xFFFFDAD6)
+
+// Semantic status colours used by response status pills.
+val DosthManSuccess = Color(0xFF4FDE94)
+val DosthManWarning = Color(0xFFF8A663)
+val DosthManInfo = Color(0xFF64D2FF)
 
 val DosthManDarkColorScheme = darkColorScheme(
     primary = DosthManPrimary,
@@ -38,12 +56,21 @@ val DosthManDarkColorScheme = darkColorScheme(
     onSecondary = DosthManOnSecondary,
     secondaryContainer = DosthManSecondaryContainer,
     onSecondaryContainer = DosthManOnSecondaryContainer,
+    tertiary = DosthManTertiary,
+    onTertiary = DosthManOnTertiary,
+    tertiaryContainer = DosthManTertiaryContainer,
+    onTertiaryContainer = DosthManOnTertiaryContainer,
     background = DosthManBackground,
     onBackground = DosthManOnBackground,
     surface = DosthManSurface,
     onSurface = DosthManOnSurface,
     surfaceVariant = DosthManSurfaceVariant,
     onSurfaceVariant = DosthManOnSurfaceVariant,
+    surfaceContainerLowest = DosthManSurfaceContainerLowest,
+    surfaceContainerLow = DosthManSurfaceContainerLow,
+    surfaceContainer = DosthManSurfaceContainer,
+    surfaceContainerHigh = DosthManSurfaceContainerHigh,
+    surfaceContainerHighest = DosthManSurfaceContainerHighest,
     outline = DosthManOutline,
     outlineVariant = DosthManOutlineVariant,
     error = DosthManError,
