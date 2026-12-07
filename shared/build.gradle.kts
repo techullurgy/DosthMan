@@ -1,9 +1,9 @@
 plugins {
-    kotlin("multiplatform")
-    id("com.android.kotlin.multiplatform.library")
-    kotlin("plugin.serialization")
-    id("org.jetbrains.kotlin.plugin.compose")
-    id("org.jetbrains.compose")
+    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.android.kotlin.multiplatform.library)
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.compose.multiplatform)
 }
 
 kotlin {
@@ -14,9 +14,9 @@ kotlin {
     android {
         namespace = "com.techullurgy.dosthman.shared"
         compileSdk {
-            version = release(37) { minorApiLevel = 1 }
+            version = release(libs.versions.android.compile.sdk.get().substringBefore(".").toInt()) { minorApiLevel = libs.versions.android.compile.sdk.get().substringAfter(".").toInt() }
         }
-        minSdk = 26
+        minSdk = libs.versions.android.min.sdk.get().toInt()
     }
     jvm()
 
@@ -31,7 +31,7 @@ kotlin {
                 implementation(compose.ui)
                 implementation(compose.components.resources)
                 implementation(compose.components.uiToolingPreview)
-                implementation("org.jetbrains.compose.hot-reload:hot-reload-runtime-api:1.2.0")
+                implementation(libs.compose.hot.reload.runtime.api)
                 implementation(libs.androidx.lifecycle.viewmodel.compose)
                 implementation(libs.androidx.lifecycle.runtime.compose)
                 implementation(libs.androidx.appstate.transform)

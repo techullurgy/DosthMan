@@ -1,4 +1,20 @@
 [versions]
+# Build toolchain: one Kotlin version for Amper (base.module-template.yaml) and Gradle (root build.gradle.kts).
+kotlin = "2.5.0"
+ksp = "2.3.15"
+agp = "9.5.3"
+compose-multiplatform = "1.13.0"
+compose-hot-reload = "1.2.0"
+ktor = "3.6.1"
+kotlinx-serialization = "1.9.0"
+android-compile-sdk = "37.1"
+android-min-sdk = "26"
+
+# Compose set both builds resolve (Gradle forces these in root build.gradle.kts).
+androidx-compose-runtime = "1.14.0-alpha01"
+androidx-compose-material3 = "1.5.0-alpha22"
+androidx-compose-other = "1.12.1"
+
 logback = "1.6.2"
 androidx-activity-compose = "1.13.0"
 androidx-lifecycle = "2.11.0"
@@ -14,6 +30,10 @@ room3 = "3.0.3"
 sqlite = "2.7.1"
 
 [libraries]
+ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
+ktor-client-cio = { module = "io.ktor:ktor-client-cio", version.ref = "ktor" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
+compose-hot-reload-runtime-api = { module = "org.jetbrains.compose.hot-reload:hot-reload-runtime-api", version.ref = "compose-hot-reload" }
 logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity-compose" }
 androidx-appstate-transform = { module = "androidx.appstate.transform:transform", version.ref = "androidx-appstate" }
@@ -46,3 +66,10 @@ compose-material3-adaptive = { module = "org.jetbrains.compose.material3.adaptiv
 
 [plugins]
 koin = { id = "io.insert-koin.compiler.plugin" }
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "compose-multiplatform" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-kotlin-multiplatform-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }

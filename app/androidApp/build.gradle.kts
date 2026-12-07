@@ -1,19 +1,19 @@
 plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.plugin.compose")
-    id("org.jetbrains.compose")
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.compose.multiplatform)
 }
 
 android {
     namespace = "com.techullurgy.dosthman"
     compileSdk {
-            version = release(37) { minorApiLevel = 1 }
+            version = release(libs.versions.android.compile.sdk.get().substringBefore(".").toInt()) { minorApiLevel = libs.versions.android.compile.sdk.get().substringAfter(".").toInt() }
         }
 
     defaultConfig {
         applicationId = "com.techullurgy.dosthman"
-        minSdk = 26
-        targetSdk = 37
+        minSdk = libs.versions.android.min.sdk.get().toInt()
+        targetSdk = libs.versions.android.compile.sdk.get().substringBefore(".").toInt()
         versionCode = 1
         versionName = "1.0"
     }

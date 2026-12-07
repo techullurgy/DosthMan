@@ -1,8 +1,8 @@
 plugins {
-    kotlin("multiplatform")
-    id("com.android.kotlin.multiplatform.library")
-    kotlin("plugin.serialization")
-    id("com.google.devtools.ksp")
+    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.android.kotlin.multiplatform.library)
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
 }
 
 kotlin {
@@ -13,9 +13,9 @@ kotlin {
     android {
         namespace = "com.techullurgy.dosthman.core"
         compileSdk {
-            version = release(37) { minorApiLevel = 1 }
+            version = release(libs.versions.android.compile.sdk.get().substringBefore(".").toInt()) { minorApiLevel = libs.versions.android.compile.sdk.get().substringAfter(".").toInt() }
         }
-        minSdk = 26
+        minSdk = libs.versions.android.min.sdk.get().toInt()
     }
     jvm()
 
@@ -28,9 +28,9 @@ kotlin {
                 implementation(libs.androidx.room3.runtime)
                 implementation(libs.androidx.sqlite.bundled)
                 implementation(libs.androidx.appstate.transform)
-                implementation("io.ktor:ktor-client-core:3.6.1")
-                implementation("io.ktor:ktor-client-cio:3.6.1")
-                implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
+                implementation(libs.ktor.client.core)
+                implementation(libs.ktor.client.cio)
+                implementation(libs.kotlinx.serialization.json)
             }
         }
         androidMain {

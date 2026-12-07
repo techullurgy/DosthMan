@@ -3,25 +3,17 @@ product:
   platforms: [android, jvm, iosArm64, iosSimulatorArm64]
 
 settings:
-  ktor:
-    enabled: true
-    version: 3.6.1
   kotlin:
     serialization: enabled
-  compose: enabled
-
-#    compilerPlugins:
-#      - id: io.insert-koin.compiler.plugin
-#        dependency: $libs.koin.compiler.plugin
 
 apply:
   - //base.module-template.yaml
   - //room.module-template.yaml
 
 dependencies:
-  - $kotlin.serialization.json
-  - $ktor.client.core
-  - $ktor.client.cio
+  - $libs.kotlinx.serialization.json
+  - $libs.ktor.client.core
+  - $libs.ktor.client.cio
   - $libs.koin.core
   - $libs.koin.annotations
   - $libs.androidx.room3.runtime
