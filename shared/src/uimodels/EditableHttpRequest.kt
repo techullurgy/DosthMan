@@ -64,7 +64,7 @@ class EditableHttpRequest(initial: UiHttpRequest) {
         saved: List<KeyValueItem>
     ): Boolean {
         if (editable.size != saved.size) return false
-        for ([i, element] in editable.withIndex()) {
+        for ((i, element) in editable.withIndex()) {
             if (!element.matches(saved[i])) return false
         }
         return true

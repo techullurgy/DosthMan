@@ -234,7 +234,7 @@ private fun HeadersViewer(
     modifier: Modifier = Modifier,
 ) {
     val entries = remember(headers) {
-        headers.entries.flatMap { [key, values] ->
+        headers.entries.flatMap { (key, values) ->
             values.map { value -> key to value }
         }
     }
@@ -258,7 +258,7 @@ private fun HeadersViewer(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             contentPadding = PaddingValues(vertical = 8.dp),
         ) {
-            items(entries) { [key, value] ->
+            items(entries) { (key, value) ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),

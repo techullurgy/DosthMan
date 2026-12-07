@@ -1,4 +1,13 @@
 /build/
+**/build/
+.gradle/
+local.properties
+.android-sdk/
+/previews/
+/render-logs/
+/release-notes.md
+/Previews-*.zip
+
 .idea/
 **/module.xcodeproj/*
 !**/module.xcodeproj/project.pbxproj

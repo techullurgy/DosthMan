@@ -41,7 +41,7 @@ fun HttpRequest.toUiHttpRequest(): UiHttpRequest = UiHttpRequest(
         HttpMethod.Head -> UiHttpMethod.Head
         HttpMethod.Options -> UiHttpMethod.Options
     },
-    headers = headers.map { [key, value] -> KeyValueItem(key, value) },
-    params = params.map { [key, value] -> KeyValueItem(key, value) },
+    headers = headers.map { (key, value) -> KeyValueItem(key, value) },
+    params = params.map { (key, value) -> KeyValueItem(key, value) },
     body = if(body == null) RequestBody.None else RequestBody.Text(body!!)
 )

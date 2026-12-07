@@ -1,0 +1,207 @@
+name: Compose Previews
+
+# Renders every Jetpack Compose @Preview in every Android application module, zips the
+# results as Previews-<branch>.zip, and creates/updates a draft release for the branch.
+
+on:
+  push:
+    branches-ignore:
+      - main
+    paths:
+      - '**/src*/**/*.kt'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: previews-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  render-previews:
+    name: Render previews (${{ github.ref_name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ANDROID_HOME: ${{ github.workspace }}/.android-sdk
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compute release names
+        id: names
+        run: |
+          BRANCH="${GITHUB_REF_NAME}"
+          SAFE="${BRANCH//\//-}"
+          {
+            echo "branch=${BRANCH}"
+            echo "safe=${SAFE}"
+            echo "tag=previews-${SAFE}"
+            echo "zip=Previews-${SAFE}.zip"
+            echo "release=Previews-${BRANCH}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Android CLI
+        run: |
+          curl -fsSL https://dl.google.com/android/cli/latest/linux_x86_64/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Install Android SDK packages
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          android --version
+          android sdk install "platforms;android-37.1" "build-tools;37.0.0"
+
+      - name: Discover Android application modules
+        id: modules
+        run: |
+          # A module is an Android application when its build script applies com.android.application.
+          # app/androidApp/build.gradle.kts -> :app:androidApp
+          MODULES=$(grep -rl 'com.android.application' --include=build.gradle.kts . \
+            | grep -v '/build/' \
+            | grep -vx './build.gradle.kts' \
+            | sed -E 's#^\./##; s#/build\.gradle\.kts$##; s#/#:#g; s#^#:#' \
+            | grep -v '^:$' \
+            | sort)
+          if [ -z "$MODULES" ]; then
+            echo "::error::No Android application modules found"
+            exit 1
+          fi
+          echo "Android application modules:"
+          echo "$MODULES"
+          {
+            echo "list<<EOF"
+            echo "$MODULES"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Render all previews
+        env:
+          MODULES: ${{ steps.modules.outputs.list }}
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          mkdir -p previews render-logs
+          while IFS= read -r MODULE; do
+            [ -z "$MODULE" ] && continue
+            SLUG="${MODULE#:}"
+            SLUG="${SLUG//:/-}"
+            LIST_JSON="render-logs/${SLUG}-list.json"
+            RENDER_JSON="render-logs/${SLUG}-render.json"
+
+            echo "::group::Listing previews in ${MODULE}"
+            android preview list "$MODULE" --all --build-system gradle --format json > "$LIST_JSON" || {
+              echo "::warning::Preview listing failed for ${MODULE}"
+              echo '{"previews":[]}' > "$LIST_JSON"
+            }
+            echo "::endgroup::"
+
+            FQNS=$(jq -r '.previews[].methodFqn' "$LIST_JSON" || true)
+            if [ -z "$FQNS" ]; then
+              echo "No @Preview functions in ${MODULE}"
+              echo '{"results":[]}' > "$RENDER_JSON"
+              continue
+            fi
+
+            ARGS=()
+            while IFS= read -r FQN; do
+              ARGS+=(--fqn "$FQN")
+            done <<< "$FQNS"
+
+            echo "::group::Rendering previews in ${MODULE}"
+            # Some previews may fail to render; the per-preview results in the JSON report what happened.
+            android preview render "$MODULE" \
+              --build-system gradle \
+              --component-tree \
+              --format json \
+              --output "previews/${SLUG}" \
+              "${ARGS[@]}" > "$RENDER_JSON" || echo "::warning::Some previews failed in ${MODULE}"
+            echo "::endgroup::"
+          done <<< "$MODULES"
+
+      - name: Build release notes and check output
+        id: notes
+        run: |
+          NOTES=release-notes.md
+          TOTAL=0
+          OK=0
+          {
+            echo "# Compose previews for \`${{ steps.names.outputs.branch }}\`"
+            echo
+            echo "- Commit: \`${GITHUB_SHA}\`"
+            echo "- Generated: $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+            echo "- Workflow run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo
+            echo "## Previews"
+            echo
+          } > "$NOTES"
+
+          for REPORT in render-logs/*-render.json; do
+            [ -e "$REPORT" ] || continue
+            MODULE_NAME=$(basename "$REPORT" -render.json)
+            echo "### ${MODULE_NAME}" >> "$NOTES"
+            echo >> "$NOTES"
+            if ! jq -e . "$REPORT" >/dev/null 2>&1; then
+              echo "- Render produced no report" >> "$NOTES"
+              echo >> "$NOTES"
+              continue
+            fi
+            COUNT=$(jq '[.results[]] | length' "$REPORT")
+            SUCCESS=$(jq '[.results[] | select(.imagePath)] | length' "$REPORT")
+            TOTAL=$((TOTAL + COUNT))
+            OK=$((OK + SUCCESS))
+            if [ "$COUNT" -eq 0 ]; then
+              echo "- No @Preview functions" >> "$NOTES"
+            else
+              jq -r '.results[] |
+                if .imagePath then
+                  "- ✅ `" + .methodFqn + "`"
+                else
+                  "- ❌ `" + .methodFqn + "` — " + (((.issues // []) | map(.message) | first) // "render failed")
+                end' "$REPORT" >> "$NOTES"
+            fi
+            echo >> "$NOTES"
+          done
+
+          echo "Rendered ${OK} of ${TOTAL} previews."
+          echo "- **Rendered ${OK} of ${TOTAL} previews.**" >> "$NOTES"
+          echo "count_ok=${OK}" >> "$GITHUB_OUTPUT"
+          echo "count_total=${TOTAL}" >> "$GITHUB_OUTPUT"
+
+          if [ "$OK" -eq 0 ]; then
+            echo "::error::No previews were rendered"
+            exit 1
+          fi
+
+      - name: Package previews
+        run: |
+          rm -f "${{ steps.names.outputs.zip }}"
+          zip -r "${{ steps.names.outputs.zip }}" previews render-logs release-notes.md
+
+      - name: Create or update draft release
+        run: |
+          TAG="${{ steps.names.outputs.tag }}"
+          RELEASE="${{ steps.names.outputs.release }}"
+          ZIP="${{ steps.names.outputs.zip }}"
+
+          if gh release list --limit 200 --json tagName --jq '.[].tagName' | grep -qx "$TAG"; then
+            gh release edit "$TAG" --draft --title "$RELEASE" --notes-file release-notes.md
+          else
+            gh release create "$TAG" --draft --title "$RELEASE" \
+              --notes-file release-notes.md --target "$GITHUB_SHA"
+          fi
+
+          gh release upload "$TAG" "$ZIP" --clobber
