@@ -21,6 +21,9 @@ allprojects {
                 useVersion(libs.versions.androidx.compose.material3.get())
             } else if (requested.group.startsWith("androidx.compose") && !requested.group.contains("adaptive")) {
                 useVersion(libs.versions.androidx.compose.other.get())
+            } else if (requested.group == "org.jetbrains.compose.foundation") {
+                // The JetBrains foundation artifact provides ExperimentalGridApi only up to 1.12.x.
+                useVersion(libs.versions.androidx.compose.other.get())
             }
         }
     }
