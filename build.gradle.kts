@@ -11,20 +11,20 @@ plugins {
     alias(libs.plugins.compose.hot.reload) apply false
 }
 
-// Keep Compose artifacts on the versions in the catalog (see libs.versions.toml).
-allprojects {
-    configurations.all {
-        resolutionStrategy.eachDependency {
-            if (requested.group == "androidx.compose.runtime") {
-                useVersion(libs.versions.androidx.compose.runtime.get())
-            } else if (requested.group == "androidx.compose.material3") {
-                useVersion(libs.versions.androidx.compose.material3.get())
-            } else if (requested.group.startsWith("androidx.compose") && !requested.group.contains("adaptive")) {
-                useVersion(libs.versions.androidx.compose.other.get())
-            } else if (requested.group == "org.jetbrains.compose.foundation") {
-                // The JetBrains foundation artifact provides ExperimentalGridApi only up to 1.12.x.
-                useVersion(libs.versions.androidx.compose.other.get())
-            }
-        }
-    }
-}
+// // Keep Compose artifacts on the versions in the catalog (see libs.versions.toml).
+// allprojects {
+//     configurations.all {
+//         resolutionStrategy.eachDependency {
+//             if (requested.group == "androidx.compose.runtime") {
+//                 useVersion(libs.versions.androidx.compose.runtime.get())
+//             } else if (requested.group == "androidx.compose.material3") {
+//                 useVersion(libs.versions.androidx.compose.material3.get())
+//             } else if (requested.group.startsWith("androidx.compose") && !requested.group.contains("adaptive")) {
+//                 useVersion(libs.versions.androidx.compose.other.get())
+//             } else if (requested.group == "org.jetbrains.compose.foundation") {
+//                 // The JetBrains foundation artifact provides ExperimentalGridApi only up to 1.12.x.
+//                 useVersion(libs.versions.androidx.compose.other.get())
+//             }
+//         }
+//     }
+// }
