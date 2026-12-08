@@ -34,7 +34,7 @@ jobs:
         run: |
           curl -fsSL https://dl.google.com/android/cli/latest/linux_x86_64/install.sh | bash
           export PATH="$HOME/.local/bin:$PATH"
-          android sdk install "platforms;android-37.1" "build-tools;37.0.0"
+          android sdk install "platforms;android-$(sed -n 's/^android-compile-sdk = "\(.*\)"/\1/p' libs.versions.toml)" "build-tools;$(sed -n 's/^android-build-tools = "\(.*\)"/\1/p' libs.versions.toml)"
           echo "ANDROID_HOME=$HOME/Android/Sdk" >> "$GITHUB_ENV"
       - name: Assemble debug APK
         run: ./gradlew :app:androidApp:assembleDebug --no-daemon

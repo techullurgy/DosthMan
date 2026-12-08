@@ -64,7 +64,7 @@ jobs:
         run: |
           export PATH="$HOME/.local/bin:$PATH"
           android --version
-          android sdk install "platforms;android-37.1" "build-tools;37.0.0"
+          android sdk install "platforms;android-$(sed -n 's/^android-compile-sdk = "\(.*\)"/\1/p' libs.versions.toml)" "build-tools;$(sed -n 's/^android-build-tools = "\(.*\)"/\1/p' libs.versions.toml)"
 
       - name: Discover Android application modules
         id: modules
