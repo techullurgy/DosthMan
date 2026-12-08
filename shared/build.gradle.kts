@@ -8,17 +8,21 @@ plugins {
 
 kotlin {
     compilerOptions {
-        // Language feature the Kotlin Toolchain (Kotlin 2.5) already accepts.
         freeCompilerArgs.add("-Xexplicit-backing-fields")
     }
     android {
         namespace = "com.techullurgy.dosthman.shared"
         compileSdk {
-            version = release(libs.versions.android.compile.sdk.get().substringBefore(".").toInt()) { minorApiLevel = libs.versions.android.compile.sdk.get().substringAfter(".").toInt() }
+            version = release(libs.versions.android.compile.sdk.get().substringBefore(".").toInt()) {
+                minorApiLevel = libs.versions.android.compile.sdk.get().substringAfter(".").toInt()
+            }
         }
         minSdk = libs.versions.android.min.sdk.get().toInt()
+        withHostTest {}
     }
     jvm()
+    iosArm64()
+    iosSimulatorArm64()
 
     sourceSets {
         commonMain {
@@ -31,6 +35,7 @@ kotlin {
                 implementation(compose.ui)
                 implementation(compose.components.resources)
                 implementation(compose.components.uiToolingPreview)
+                implementation(compose.preview)
                 implementation(libs.compose.hot.reload.runtime.api)
                 implementation(libs.androidx.lifecycle.viewmodel.compose)
                 implementation(libs.androidx.lifecycle.runtime.compose)
@@ -44,10 +49,25 @@ kotlin {
                 implementation(libs.koin.compose.viewmodel)
             }
         }
+        commonTest {
+            kotlin.srcDir("test")
+            dependencies {
+                implementation(kotlin("test"))
+            }
+        }
         androidMain {
             dependencies {
                 implementation(compose.uiTooling)
             }
+        }
+        androidUnitTest {
+            kotlin.srcDir("test@android")
+        }
+        jvmTest {
+            kotlin.srcDir("test@jvm")
+        }
+        iosTest {
+            kotlin.srcDir("test@ios")
         }
     }
 }

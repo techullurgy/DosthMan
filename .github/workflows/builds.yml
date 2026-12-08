@@ -1,6 +1,6 @@
 name: Builds
 
-# Checks that the Kotlin Toolchain (Amper) and Gradle builds stay in sync and both compile.
+# Builds every Gradle module and runs the JVM tests. The iOS framework is built on macOS.
 on:
   push:
   pull_request:
@@ -10,19 +10,10 @@ permissions:
   contents: read
 
 jobs:
-  parity:
-    name: Version parity (Amper vs catalog)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Check versions
-        run: ./scripts/check-version-parity.sh
-
-  gradle:
-    name: Gradle build (androidApp)
+  android-desktop:
+    name: Gradle build (Android, desktop, tests)
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    needs: parity
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -36,19 +27,23 @@ jobs:
           export PATH="$HOME/.local/bin:$PATH"
           android sdk install "platforms;android-$(sed -n 's/^android-compile-sdk = "\(.*\)"/\1/p' libs.versions.toml)" "build-tools;$(sed -n 's/^android-build-tools = "\(.*\)"/\1/p' libs.versions.toml)"
           echo "ANDROID_HOME=$HOME/Android/Sdk" >> "$GITHUB_ENV"
-      - name: Assemble debug APK
+      - name: Assemble Android debug APK
         run: ./gradlew :app:androidApp:assembleDebug --no-daemon
+      - name: Compile desktop app
+        run: ./gradlew :app:desktopApp:compileKotlin --no-daemon
+      - name: JVM tests
+        run: ./gradlew :core:jvmTest :shared:jvmTest --no-daemon
 
-  amper:
-    name: Kotlin Toolchain build (androidApp, desktopApp)
-    runs-on: ubuntu-latest
+  ios:
+    name: Gradle build (iOS framework)
+    runs-on: macos-latest
     timeout-minutes: 60
-    needs: parity
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '25'
-      - name: Build all modules
-        run: ./kotlin build
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Link iOS simulator framework
+        run: ./gradlew :app:iosApp:linkDebugFrameworkIosSimulatorArm64 --no-daemon

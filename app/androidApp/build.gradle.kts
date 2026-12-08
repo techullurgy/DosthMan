@@ -7,8 +7,10 @@ plugins {
 android {
     namespace = "com.techullurgy.dosthman"
     compileSdk {
-            version = release(libs.versions.android.compile.sdk.get().substringBefore(".").toInt()) { minorApiLevel = libs.versions.android.compile.sdk.get().substringAfter(".").toInt() }
+        version = release(libs.versions.android.compile.sdk.get().substringBefore(".").toInt()) {
+            minorApiLevel = libs.versions.android.compile.sdk.get().substringAfter(".").toInt()
         }
+    }
 
     defaultConfig {
         applicationId = "com.techullurgy.dosthman"

@@ -64,7 +64,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 68D91D71CE61B52A3E7785BC /* Build configuration list for PBXNativeTarget "app" */;
 			buildPhases = (
-				B3FBF14248C09B7BDA6B5F77 /* Build Kotlin */,
+				B3FBF14248C09B7BDA6B5F77 /* Build Kotlin (Gradle) */,
 				19D2F8FC52971908865C3460 /* Sources */,
 				02E8D6E0720B90BB6ED7B9B4 /* Frameworks */,
 				B1068CD70AF81464D0EF2C59 /* Resources */,
@@ -118,17 +118,17 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		B3FBF14248C09B7BDA6B5F77 /* Build Kotlin */ = {
+		B3FBF14248C09B7BDA6B5F77 /* Build Kotlin (Gradle) */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
 			inputPaths = (
 			);
-			name = "Build Kotlin";
+			name = "Build Kotlin (Gradle)";
 			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# !KOTLIN INTEGRATION STEP!\n# This script is managed by the Kotlin Toolchain, do not edit manually!\n\"${KOTLIN_CLI_WRAPPER_PATH}\" tool xcode-integration\n";
+			shellScript = "# Builds and embeds the Kotlin framework from the Gradle project at the repository root.\ncd \"$SRCROOT/../..\" && ./gradlew :app:iosApp:embedAndSignAppleFrameworkForXcode\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -150,7 +150,8 @@
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = src/Info.plist;
-				KOTLIN_CLI_WRAPPER_PATH = "$(SRCROOT)/../kotlin";
+				FRAMEWORK_SEARCH_PATHS = "$(SRCROOT)/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)";
+				OTHER_LDFLAGS = "-framework KotlinModules";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.techullurgy.dosthman";
@@ -179,7 +180,8 @@
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = src/Info.plist;
-				KOTLIN_CLI_WRAPPER_PATH = "$(SRCROOT)/../kotlin";
+				FRAMEWORK_SEARCH_PATHS = "$(SRCROOT)/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)";
+				OTHER_LDFLAGS = "-framework KotlinModules";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.techullurgy.dosthman";

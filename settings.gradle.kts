@@ -1,7 +1,3 @@
-// Gradle build used by CI to render Compose previews (see .github/workflows/previews.yml).
-// Developers keep using the Kotlin Toolchain (./kotlin); this file only maps the same sources
-// into Gradle source sets. Source roots are not renamed.
-
 pluginManagement {
     repositories {
         google()
@@ -28,3 +24,5 @@ rootProject.name = "DosthMan"
 include(":core")
 include(":shared")
 include(":app:androidApp")
+include(":app:desktopApp")
+include(":app:iosApp")

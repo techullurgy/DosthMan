@@ -1,36 +1,44 @@
-# Kotlin Multiplatform project (Using Kotlin Toolchain)
+# Kotlin Multiplatform project (Gradle)
 
-This project is targeting Android, iOS, Desktop (fast UI development with Compose Hot Reload), built with
-the [Kotlin Toolchain](https://kotlin-toolchain.org/latest/).
+This project targets Android, iOS and Desktop with Kotlin Multiplatform and Compose Multiplatform, built with Gradle.
 
-- [/androidApp](./androidApp) contains the Android application.
-- [/desktopApp](./desktopApp) contains the desktop (JVM) application.
-- [/iosApp](./iosApp) contains the iOS application.
-- [/shared](./shared) holds the code shared across your applications — Compose UI,
-  business logic, and platform-specific implementations. [src](./shared/src) is for common code; the
-  sibling `src@<platform>` folders (for example `src@android`) hold code compiled only for the platform named in the
-  folder.
+- [/app/androidApp](./app/androidApp) contains the Android application.
+- [/app/desktopApp](./app/desktopApp) contains the desktop (JVM) application.
+- [/app/iosApp](./app/iosApp) contains the iOS application (Xcode project + Kotlin framework).
+- [/shared](./shared) holds the code shared across the applications: Compose UI, business logic and
+  platform-specific implementations.
+- [/core](./core) holds data and networking code (Room, Ktor).
 
-The `kotlin` (macOS/Linux) and `kotlin.bat` (Windows) scripts in the project root are self-bootstrapping wrappers for
-the Kotlin Toolchain: they download the pinned toolchain version on first use, so no separate installation is required.
-Build the whole project with `./kotlin build`.
+Each module maps its source folders into Gradle source sets:
+
+| Folder | Source set |
+| --- | --- |
+| `src` | `commonMain` (and the module's main source set on JVM and Android app modules) |
+| `src@android` | `androidMain` |
+| `src@jvm` | `jvmMain` |
+| `src@ios` | `iosMain` |
+| `test` | `commonTest` |
+| `test@jvm` | `jvmTest` |
+| `test@android` | `androidUnitTest` |
+| `test@ios` | `iosTest` |
+
+All versions are declared once in [libs.versions.toml](./libs.versions.toml).
+
+### Building
+
+- Everything that builds on Linux: `./gradlew :app:androidApp:assembleDebug :app:desktopApp:compileKotlin`
+- JVM tests: `./gradlew :core:jvmTest :shared:jvmTest`
+- iOS framework (macOS only): `./gradlew :app:iosApp:linkDebugFrameworkIosSimulatorArm64`
 
 ### Running
 
-Run each module from the command line:
-
-- Android app: `./kotlin run -m androidApp`
-- Desktop app: `./kotlin run -m desktopApp`
-- iOS app: `./kotlin run -m iosApp`
-
-### Testing
-
-Run the project's tests with `./kotlin test`, or `./kotlin test -m <module>` for a single module.
+- Android app: install `:app:androidApp:installDebug` on a device or emulator, or open the project in Android Studio.
+- Desktop app: `./gradlew :app:desktopApp:run`
+- Desktop with Compose Hot Reload: `./gradlew :app:desktopApp:hotRun`
+- iOS app: open [app/iosApp/module.xcodeproj](./app/iosApp/module.xcodeproj) in Xcode. Its build phase runs
+  `./gradlew :app:iosApp:embedAndSignAppleFrameworkForXcode`.
 
 ---
-
-Learn more
-about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html), [Kotlin Toolchain](https://kotlin-toolchain.org/latest/), [Compose Multiplatform](https://kotlinlang.org/compose-multiplatform/), [Kotlin/Wasm](https://kotl.in/wasm/), [Ktor](https://ktor.io/).
 
 # ApiClientK (DosthMan)
 

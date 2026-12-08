@@ -7,17 +7,20 @@ plugins {
 
 kotlin {
     compilerOptions {
-        // Language feature the Kotlin Toolchain (Kotlin 2.5) already accepts.
         freeCompilerArgs.add("-Xexplicit-backing-fields")
     }
     android {
         namespace = "com.techullurgy.dosthman.core"
         compileSdk {
-            version = release(libs.versions.android.compile.sdk.get().substringBefore(".").toInt()) { minorApiLevel = libs.versions.android.compile.sdk.get().substringAfter(".").toInt() }
+            version = release(libs.versions.android.compile.sdk.get().substringBefore(".").toInt()) {
+                minorApiLevel = libs.versions.android.compile.sdk.get().substringAfter(".").toInt()
+            }
         }
         minSdk = libs.versions.android.min.sdk.get().toInt()
     }
     jvm()
+    iosArm64()
+    iosSimulatorArm64()
 
     sourceSets {
         commonMain {
@@ -39,10 +42,27 @@ kotlin {
         jvmMain {
             kotlin.srcDir("src@jvm")
         }
+        iosMain {
+            kotlin.srcDir("src@ios")
+        }
+        jvmTest {
+            kotlin.srcDir("test@jvm")
+            dependencies {
+                implementation(kotlin("test"))
+                implementation(libs.kotlinx.coroutines.core)
+            }
+        }
     }
+}
+
+ksp {
+    // Room schema exports, shared by every target (the exported schema is identical per target).
+    arg("room.schemaLocation", project.file("schemas").path)
 }
 
 dependencies {
     add("kspAndroid", libs.androidx.room3.compiler)
     add("kspJvm", libs.androidx.room3.compiler)
+    add("kspIosArm64", libs.androidx.room3.compiler)
+    add("kspIosSimulatorArm64", libs.androidx.room3.compiler)
 }
