@@ -34,7 +34,6 @@ private enum class WorkspaceArea {
     SideBar, Main
 }
 
-@OptIn(ExperimentalGridApi::class)
 @Composable
 internal fun DesktopApiWorkspaceSection(
     requestTabsViewModelStoreProvider: ViewModelStoreProvider,

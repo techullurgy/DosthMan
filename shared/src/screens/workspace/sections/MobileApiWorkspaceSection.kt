@@ -7,7 +7,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalGridApi
 import androidx.compose.foundation.layout.Grid
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -59,7 +58,6 @@ private enum class MobileWorkspaceTab(val label: String) {
     Response("Response"),
 }
 
-@OptIn(ExperimentalGridApi::class)
 @Composable
 internal fun MobileApiWorkspaceSection(
     requestTabsViewModelStoreProvider: ViewModelStoreProvider,
