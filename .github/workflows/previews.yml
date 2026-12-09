@@ -71,7 +71,7 @@ jobs:
         run: |
           # A module is an Android application when its build script applies com.android.application.
           # app/androidApp/build.gradle.kts -> :app:androidApp
-          MODULES=$(grep -rl 'com.android.application' --include=build.gradle.kts . \
+          MODULES=$(grep -rlE 'com\.android\.application|libs\.plugins\.android\.application' --include=build.gradle.kts . \
             | grep -v '/build/' \
             | grep -vx './build.gradle.kts' \
             | sed -E 's#^\./##; s#/build\.gradle\.kts$##; s#/#:#g; s#^#:#' \
