@@ -89,6 +89,27 @@ jobs:
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
 
+      - name: Build debug APKs
+        env:
+          MODULES: ${{ steps.modules.outputs.list }}
+        run: |
+          mkdir -p apks
+          while IFS= read -r MODULE; do
+            [ -z "$MODULE" ] && continue
+            DIR="${MODULE#:}"
+            DIR="${DIR//://}"
+            SLUG="${MODULE#:}"
+            SLUG="${SLUG//:/-}"
+            ./gradlew "${MODULE}:assembleDebug" --no-daemon
+            APK=$(ls "${DIR}"/build/outputs/apk/debug/*-debug.apk 2>/dev/null | head -n 1 || true)
+            if [ -z "$APK" ]; then
+              echo "::error::No debug APK produced for ${MODULE}"
+              exit 1
+            fi
+            cp "$APK" "apks/${SLUG}-${{ steps.names.outputs.safe }}-debug.apk"
+          done <<< "$MODULES"
+          ls -l apks
+
       - name: Render all previews
         env:
           MODULES: ${{ steps.modules.outputs.list }}
@@ -144,6 +165,13 @@ jobs:
             echo "- Commit: \`${GITHUB_SHA}\`"
             echo "- Generated: $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
             echo "- Workflow run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo
+            echo "## Downloads"
+            echo
+            echo "- \`${{ steps.names.outputs.zip }}\` — rendered previews"
+            for APK in apks/*.apk; do
+              [ -e "$APK" ] && echo "- \`$(basename "$APK")\` — debug APK"
+            done
             echo
             echo "## Previews"
             echo
@@ -204,4 +232,4 @@ jobs:
               --notes-file release-notes.md --target "$GITHUB_SHA"
           fi
 
-          gh release upload "$TAG" "$ZIP" --clobber
+          gh release upload "$TAG" "$ZIP" apks/*.apk --clobber
