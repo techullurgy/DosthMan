@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Theme applied after the splash screen. Light by default; values-night switches to dark. -->
+    <style name="Theme.DosthMan" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- Launch theme: brand-orange splash with the white DosthMan mark. -->
+    <style name="Theme.DosthMan.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/brand_orange</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.DosthMan</item>
+    </style>
+</resources>

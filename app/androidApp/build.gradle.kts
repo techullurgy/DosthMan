@@ -32,6 +32,7 @@ android {
 dependencies {
     implementation(project(":shared"))
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.core.splashscreen)
     implementation(compose.preview)
     debugImplementation(compose.uiTooling)
 }

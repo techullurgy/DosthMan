@@ -41,8 +41,10 @@ import com.techullurgy.dosthman.domain.HttpRequestPersistentStorage
 import com.techullurgy.dosthman.domain.models.SavedHttpRequest
 import com.techullurgy.dosthman.shared.HttpRequestDraftStore
 import com.techullurgy.dosthman.shared.theme.DosthManPill
+import com.techullurgy.dosthman.shared.theme.LocalDosthManColors
 import com.techullurgy.dosthman.shared.screens.workspace.core.LocalRequestsTabsSynchronizer
 import com.techullurgy.dosthman.shared.uimodels.UiHttpMethod
+import com.techullurgy.dosthman.shared.uimodels.accent
 import com.techullurgy.dosthman.shared.uimodels.toUiHttpRequest
 import org.koin.compose.koinInject
 import kotlin.time.Clock
@@ -223,7 +225,7 @@ internal fun WorkspaceSidebar(
                         Text(
                             text = "OPENED TABS · ${filteredOpenedTabs.size}",
                             style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = LocalDosthManColors.current.brandText,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 1.sp,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
@@ -331,7 +333,7 @@ private fun SidebarRequestItem(
                 .width(3.dp)
                 .height(28.dp)
                 .clip(DosthManPill)
-                .background(if (isSelected) method.color else Color.Transparent),
+                .background(if (isSelected) method.accent() else Color.Transparent),
         )
 
         Spacer(Modifier.width(8.dp))
@@ -341,13 +343,13 @@ private fun SidebarRequestItem(
             modifier = Modifier
                 .width(56.dp)
                 .clip(DosthManPill)
-                .background(method.color.copy(alpha = 0.16f))
+                .background(method.accent().copy(alpha = 0.16f))
                 .padding(vertical = 3.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = method.name.uppercase(),
-                color = method.color,
+                color = method.accent(),
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.ExtraBold,
             )

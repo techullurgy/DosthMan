@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.techullurgy.dosthman.domain.HttpRequestPersistentStorage
 import com.techullurgy.dosthman.shared.components.EditableText
 import com.techullurgy.dosthman.shared.theme.DosthManPill
+import com.techullurgy.dosthman.shared.theme.LocalDosthManColors
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
@@ -91,7 +92,7 @@ internal fun WorkspaceTabBar(
                 text = "+",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
+                color = LocalDosthManColors.current.brandText,
             )
         }
     }

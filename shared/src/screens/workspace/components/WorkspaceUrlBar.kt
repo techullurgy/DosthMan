@@ -35,6 +35,7 @@ import com.techullurgy.dosthman.shared.modifiers.preserveFocusOnTapBounds
 import com.techullurgy.dosthman.shared.theme.DosthManPill
 import com.techullurgy.dosthman.shared.uimodels.EditableHttpRequest
 import com.techullurgy.dosthman.shared.uimodels.UiHttpMethod
+import com.techullurgy.dosthman.shared.uimodels.accent
 
 /**
  * Floating "command bar" holding the method selector, URL field, and Save / Send actions.
@@ -49,7 +50,7 @@ internal fun WorkspaceUrlBar(
     modifier: Modifier = Modifier,
 ) {
     var methodExpanded by remember { mutableStateOf(false) }
-    val methodColor = editableHttpRequest.method.color
+    val methodColor = editableHttpRequest.method.accent()
 
     Row(
         modifier = modifier
@@ -99,7 +100,7 @@ internal fun WorkspaceUrlBar(
                         text = {
                             Text(
                                 text = method.name.uppercase(),
-                                color = method.color,
+                                color = method.accent(),
                                 fontWeight = FontWeight.Bold,
                             )
                         },

@@ -40,11 +40,8 @@ import androidx.compose.ui.unit.dp
 import com.techullurgy.dosthman.domain.models.ContentType
 import com.techullurgy.dosthman.shared.screens.workspace.components.PillTabRow
 import com.techullurgy.dosthman.shared.screens.workspace.viewmodels.HttpResponseSectionViewModel
-import com.techullurgy.dosthman.shared.theme.DosthManError
-import com.techullurgy.dosthman.shared.theme.DosthManInfo
 import com.techullurgy.dosthman.shared.theme.DosthManPill
-import com.techullurgy.dosthman.shared.theme.DosthManSuccess
-import com.techullurgy.dosthman.shared.theme.DosthManWarning
+import com.techullurgy.dosthman.shared.theme.LocalDosthManColors
 import com.techullurgy.dosthman.shared.uimodels.UiHttpResponse
 import com.techullurgy.dosthman.shared.uimodels.UiHttpStatusCode
 
@@ -160,11 +157,15 @@ private fun ResponseMetaBar(
     }
 }
 
-private fun statusColorFor(code: Int): Color = when (code) {
-    in 200..299 -> DosthManSuccess
-    in 300..399 -> DosthManInfo
-    in 400..499 -> DosthManWarning
-    else -> DosthManError
+@Composable
+private fun statusColorFor(code: Int): Color {
+    val colors = LocalDosthManColors.current
+    return when (code) {
+        in 200..299 -> colors.success
+        in 300..399 -> colors.info
+        in 400..499 -> colors.warning
+        else -> colors.danger
+    }
 }
 
 @Composable
@@ -303,7 +304,7 @@ private fun EmptyResponseState(modifier: Modifier = Modifier) {
                 Text(
                     text = "⇄",
                     style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = LocalDosthManColors.current.brandText,
                 )
             }
             Text(

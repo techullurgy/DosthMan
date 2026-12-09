@@ -1,5 +1,6 @@
 package com.techullurgy.dosthman.shared.screens.workspace.components
 
+import com.techullurgy.dosthman.shared.theme.LocalDosthManColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -35,8 +36,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.techullurgy.dosthman.shared.brand.DosthManLogo
 import com.techullurgy.dosthman.shared.screens.workspace.viewmodels.EmptyWorkspaceViewModel
 import com.techullurgy.dosthman.shared.theme.DosthManPill
+import com.techullurgy.dosthman.shared.theme.DosthManPrimaryDeep
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -93,17 +96,13 @@ internal fun EmptyWorkspaceContent(
                     .clip(CircleShape)
                     .background(
                         Brush.linearGradient(
-                            colors = listOf(primary, MaterialTheme.colorScheme.primaryContainer),
+                            colors = listOf(primary, DosthManPrimaryDeep),
                         )
                     )
                     .border(1.dp, primary.copy(alpha = 0.4f), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    text = "⚡",
-                    style = MaterialTheme.typography.displaySmall,
-                    color = MaterialTheme.colorScheme.onPrimary,
-                )
+                DosthManLogo(size = 64.dp)
             }
 
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -148,7 +147,7 @@ internal fun EmptyWorkspaceContent(
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.2.sp,
-                    color = primary,
+                    color = LocalDosthManColors.current.brandText,
                 )
                 LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),

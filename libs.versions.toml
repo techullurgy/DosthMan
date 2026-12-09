@@ -18,6 +18,7 @@ androidx-compose-other = "1.12.1"
 
 logback = "1.6.8"
 androidx-activity-compose = "1.13.0"
+androidx-core-splashscreen = "1.2.0"
 androidx-lifecycle = "2.11.0"
 androidx-appstate = "1.0.0-alpha04"
 androidx-nav3 = "1.2.2"
@@ -37,6 +38,7 @@ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializa
 compose-hot-reload-runtime-api = { module = "org.jetbrains.compose.hot-reload:hot-reload-runtime-api", version.ref = "compose-hot-reload" }
 logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity-compose" }
+androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "androidx-core-splashscreen" }
 androidx-appstate-transform = { module = "androidx.appstate.transform:transform", version.ref = "androidx-appstate" }
 androidx-appstate-transform-testing = { module = "androidx.appstate.transform:transform-testing", version.ref = "androidx-appstate" }
 androidx-appstate-statestore = { module = "androidx.appstate.statestore:statestore", version.ref = "androidx-appstate" }
