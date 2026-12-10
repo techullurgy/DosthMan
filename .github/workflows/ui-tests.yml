@@ -106,6 +106,10 @@ jobs:
           mkdir -p ui-test-logs
           "$ANDROID_HOME/platform-tools/adb" logcat -d -v threadtime > ui-test-logs/logcat.txt || true
           "$ANDROID_HOME/platform-tools/adb" shell getprop ro.build.version.sdk > ui-test-logs/sdk.txt || true
+          # Failure screenshots written by the tests.
+          for f in $("$ANDROID_HOME/platform-tools/adb" shell ls /data/local/tmp 2>/dev/null | tr -d '\r' | grep '^uitest-.*\.png$'); do
+            "$ANDROID_HOME/platform-tools/adb" pull "/data/local/tmp/$f" "ui-test-logs/$f" || true
+          done
 
       - name: Check that tests actually ran
         if: always()

@@ -1,8 +1,10 @@
 package com.techullurgy.dosthman.uitest
 
+import android.util.Log
 import android.widget.EditText
 import androidx.test.uiautomator.UiAutomatorTestScope
 import androidx.test.uiautomator.UiObject2
+import androidx.test.uiautomator.descendants
 import androidx.test.uiautomator.isClass
 import androidx.test.uiautomator.textAsString
 import androidx.test.uiautomator.uiAutomator
@@ -16,13 +18,40 @@ private const val EXPANDED_WIDTH_DP = 840
  * Runs [block] against a freshly started app: its data is cleared first (so requests saved by earlier
  * tests don't leak in) and the splash is waited out by [UiAutomatorTestScope.startApp].
  */
-internal fun uiTest(block: UiAutomatorTestScope.() -> Unit) = uiAutomator {
-    device.executeShellCommand("pm clear $APP_PACKAGE")
-    startApp(APP_PACKAGE)
-    try {
-        block()
-    } finally {
-        device.executeShellCommand("am force-stop $APP_PACKAGE")
+internal fun uiTest(block: UiAutomatorTestScope.() -> Unit) {
+    val testName = Throwable().stackTrace
+        .firstOrNull { it.className.startsWith("com.techullurgy.dosthman.uitest.") && it.methodName != "uiTest" }
+        ?.methodName ?: "test"
+    uiAutomator {
+        device.executeShellCommand("pm clear $APP_PACKAGE")
+        startApp(APP_PACKAGE)
+        try {
+            block()
+        } catch (t: Throwable) {
+            reportFailure(testName)
+            throw t
+        } finally {
+            device.executeShellCommand("am force-stop $APP_PACKAGE")
+        }
+    }
+}
+
+/**
+ * On failure, keep what is needed to see why: a screenshot (pulled by the CI job from
+ * /data/local/tmp) and every visible node of the window written to logcat.
+ */
+private fun UiAutomatorTestScope.reportFailure(testName: String) {
+    runCatching { device.executeShellCommand("screencap -p /data/local/tmp/uitest-$testName.png") }
+    runCatching {
+        val nodes = windowRoots().flatMap { root -> listOf(root) + root.descendants() }
+        nodes.forEach { node ->
+            val text = node.text?.toString()
+            val desc = node.contentDescription?.toString()
+            if (!text.isNullOrEmpty() || !desc.isNullOrEmpty()) {
+                Log.e("UiTest", "[$testName] ${node.className} text=\"$text\" desc=\"$desc\"")
+            }
+        }
+        Log.e("UiTest", "[$testName] dumped ${nodes.size} nodes, package=${device.currentPackageName}")
     }
 }
 
