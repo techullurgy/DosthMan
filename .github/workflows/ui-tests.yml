@@ -68,7 +68,7 @@ jobs:
       - name: Create and start the emulator
         run: |
           android emulator create --list-profiles
-          android emulator create phone
+          android emulator create medium_phone
           android emulator list
           AVD=$(android emulator list | head -n 1 | awk '{print $1}')
           echo "Starting ${AVD}"
