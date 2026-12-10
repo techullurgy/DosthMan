@@ -19,6 +19,12 @@ android {
     // The app under test; AGP installs its debug APK next to this test APK.
     targetProjectPath = ":app:androidApp"
 
+    // The test APK instruments itself and runs in its own process, next to the installed app. UiAutomator
+    // drives the app from outside, so the tests may clear its data or restart it (that would kill them if
+    // they ran inside the app's process, which is the default for a com.android.test module).
+    experimentalProperties["android.experimental.self-instrumenting"] = true
+
+    sourceSets["main"].manifest.srcFile("src/AndroidManifest.xml")
     sourceSets["main"].kotlin.directories.add("src")
 
     testOptions {
@@ -27,13 +33,6 @@ android {
 }
 
 dependencies {
-    // The test APK is installed next to the app and shares its classpath at runtime. Libraries that the
-    // test dependencies pull in at older versions (lifecycle 2.3.1, coroutines 1.8, annotation 1.8) would
-    // shadow the app's newer ones and crash the app process on startup, so align them with the app.
-    implementation(libs.androidx.lifecycle.common)
-    implementation(libs.androidx.annotation)
-    implementation(libs.kotlinx.coroutines.core)
-
     implementation(libs.androidx.test.uiautomator)
     implementation(libs.androidx.test.ext.junit)
     implementation(libs.androidx.test.runner)
