@@ -34,11 +34,6 @@ class SaveRequestTest {
             // Open the drawer with the hamburger button.
             click("☰")
             waitForStableInActiveWindow()
-            // The first tap can land while the layout is still settling; tap once more if the drawer stayed shut.
-            if (elementOrNull("OPENED TABS · 1") == null) {
-                click("☰")
-                waitForStableInActiveWindow()
-            }
         }
         element("OPENED TABS · 1")
     }
