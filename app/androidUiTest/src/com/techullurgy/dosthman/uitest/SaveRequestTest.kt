@@ -31,8 +31,11 @@ class SaveRequestTest {
         openNewRequest()
 
         if (!isExpandedLayout()) {
-            // Open the drawer with the hamburger button.
-            click("☰")
+            // The hamburger sits under the status bar (the app draws edge to edge), so the system
+            // swallows taps on it. Drag the main layer open instead, away from the back-gesture edge.
+            val w = device.displayWidth
+            val h = device.displayHeight
+            device.swipe(w / 10 * 2, h / 2, w / 10 * 8, h / 2, 30)
             waitForStableInActiveWindow()
         }
         element("OPENED TABS · 1")
