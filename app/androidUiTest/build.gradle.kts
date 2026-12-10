@@ -19,7 +19,7 @@ android {
     // The app under test; AGP installs its debug APK next to this test APK.
     targetProjectPath = ":app:androidApp"
 
-    sourceSets["main"].java.srcDirs("src")
+    sourceSets["main"].kotlin.directories.add("src")
 
     testOptions {
         animationsDisabled = true

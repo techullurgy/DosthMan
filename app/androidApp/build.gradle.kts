@@ -25,7 +25,7 @@ android {
     }
 
     sourceSets["main"].manifest.srcFile("src/AndroidManifest.xml")
-    sourceSets["main"].java.srcDirs("src")
+    sourceSets["main"].kotlin.directories.add("src")
     sourceSets["main"].res.srcDirs("res")
 }
 
