@@ -30,7 +30,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.techullurgy.dosthman.shared.brand.DosthManLogo
 import com.techullurgy.dosthman.shared.brand.SplashScreen
-import com.techullurgy.dosthman.shared.screens.workspace.components.PillTabRow
 import com.techullurgy.dosthman.shared.theme.DosthManPill
 import com.techullurgy.dosthman.shared.theme.DosthManPrimary
 import com.techullurgy.dosthman.shared.theme.DosthManPrimaryDeep
@@ -38,29 +37,6 @@ import com.techullurgy.dosthman.shared.theme.DosthManTheme
 import com.techullurgy.dosthman.shared.theme.LocalDosthManColors
 import com.techullurgy.dosthman.shared.uimodels.UiHttpMethod
 import com.techullurgy.dosthman.shared.uimodels.accent
-
-// ---- Tab row ---------------------------------------------------------------------------------
-
-@Composable
-private fun PillTabRowSample(darkTheme: Boolean) {
-    DosthManTheme(darkTheme = darkTheme) {
-        Column(Modifier.padding(16.dp)) {
-            PillTabRow(
-                labels = listOf("Params (2)", "Headers", "Body"),
-                selectedIndex = 0,
-                onSelect = {},
-            )
-        }
-    }
-}
-
-@Preview
-@Composable
-fun PillTabRowPreview() = PillTabRowSample(darkTheme = true)
-
-@Preview
-@Composable
-fun PillTabRowLightPreview() = PillTabRowSample(darkTheme = false)
 
 // ---- Style sheet: surfaces, brand, method and status colours, controls ------------------------
 

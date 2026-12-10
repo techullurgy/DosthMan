@@ -40,6 +40,7 @@ import com.techullurgy.dosthman.shared.brand.DosthManLogo
 import com.techullurgy.dosthman.shared.screens.workspace.viewmodels.EmptyWorkspaceViewModel
 import com.techullurgy.dosthman.shared.theme.DosthManPill
 import com.techullurgy.dosthman.shared.theme.DosthManPrimaryDeep
+import com.techullurgy.dosthman.domain.models.SavedHttpRequest
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -51,6 +52,27 @@ internal fun EmptyWorkspaceContent(
     modifier: Modifier = Modifier,
 ) {
     val viewModel = koinViewModel<EmptyWorkspaceViewModel>()
+
+    EmptyWorkspaceBody(
+        savedRequests = viewModel.savedRequests,
+        onNewRequest = onNewRequest,
+        onOpenRequest = onOpenRequest,
+        onToggleSidebar = onToggleSidebar,
+        showSavedRequests = showSavedRequests,
+        modifier = modifier,
+    )
+}
+
+/** Stateless body of [EmptyWorkspaceContent]; [savedRequests] comes from the view model. */
+@Composable
+internal fun EmptyWorkspaceBody(
+    savedRequests: List<SavedHttpRequest>,
+    onNewRequest: () -> Unit,
+    onOpenRequest: (String) -> Unit = {},
+    onToggleSidebar: (() -> Unit)? = null,
+    showSavedRequests: Boolean = true,
+    modifier: Modifier = Modifier,
+) {
     val primary = MaterialTheme.colorScheme.primary
 
     Box(
@@ -140,7 +162,7 @@ internal fun EmptyWorkspaceContent(
                 }
             }
 
-            if (showSavedRequests && viewModel.savedRequests.isNotEmpty()) {
+            if (showSavedRequests && savedRequests.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = "SAVED REQUESTS",
@@ -153,7 +175,7 @@ internal fun EmptyWorkspaceContent(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     contentPadding = PaddingValues(horizontal = 4.dp),
                 ) {
-                    items(viewModel.savedRequests) { saved ->
+                    items(savedRequests) { saved ->
                         val label = saved.name?.takeIf { it.isNotBlank() }
                             ?: saved.request.url.ifBlank { "Untitled" }
                         Column(

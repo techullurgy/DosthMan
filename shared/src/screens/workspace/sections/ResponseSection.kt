@@ -45,7 +45,7 @@ import com.techullurgy.dosthman.shared.theme.LocalDosthManColors
 import com.techullurgy.dosthman.shared.uimodels.UiHttpResponse
 import com.techullurgy.dosthman.shared.uimodels.UiHttpStatusCode
 
-private enum class ResponseTab(val label: String) {
+internal enum class ResponseTab(val label: String) {
     Body("Body"),
     ResponseHeaders("Headers"),
     RequestHeaders("Request Headers"),
@@ -56,7 +56,20 @@ internal fun ResponseSection(
     viewModel: HttpResponseSectionViewModel,
     modifier: Modifier = Modifier,
 ) {
-    when (val response = viewModel.response) {
+    ResponseSectionContent(
+        response = viewModel.response,
+        modifier = modifier,
+    )
+}
+
+/** Stateless body of [ResponseSection]: empty, failure or data state for [response]. */
+@Composable
+internal fun ResponseSectionContent(
+    response: UiHttpResponse?,
+    modifier: Modifier = Modifier,
+    initialTab: ResponseTab = ResponseTab.Body,
+) {
+    when (response) {
         null -> EmptyResponseState(modifier = modifier)
         is UiHttpResponse.Failure -> FailureResponseState(
             message = response.message,
@@ -64,6 +77,7 @@ internal fun ResponseSection(
         )
         is UiHttpResponse.Data -> ResponseDataContent(
             response = response,
+            initialTab = initialTab,
             modifier = modifier,
         )
     }
@@ -72,9 +86,10 @@ internal fun ResponseSection(
 @Composable
 private fun ResponseDataContent(
     response: UiHttpResponse.Data,
+    initialTab: ResponseTab,
     modifier: Modifier = Modifier,
 ) {
-    var selectedTab by rememberSaveable { mutableStateOf(ResponseTab.Body) }
+    var selectedTab by rememberSaveable { mutableStateOf(initialTab) }
 
     Column(
         modifier = modifier
@@ -143,7 +158,7 @@ private fun ResponseMetaBar(
                 .padding(horizontal = 12.dp, vertical = 5.dp),
         ) {
             Text(
-                text = statusCode.toString(),
+                text = "${statusCode.code} ${statusCode.text}",
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
                 color = statusColor,

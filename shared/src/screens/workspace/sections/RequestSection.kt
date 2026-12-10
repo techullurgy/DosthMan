@@ -48,9 +48,20 @@ fun RequestSection(
     viewModel: HttpRequestSectionViewModel,
     modifier: Modifier = Modifier,
 ) {
-    val editableRequest = viewModel.editableHttpRequest
+    RequestSectionContent(
+        request = viewModel.editableHttpRequest,
+        modifier = modifier,
+    )
+}
 
-    if(editableRequest == null) {
+/** Stateless body of [RequestSection]: a spinner while [request] is null, the editor otherwise. */
+@Composable
+internal fun RequestSectionContent(
+    request: EditableHttpRequest?,
+    modifier: Modifier = Modifier,
+    initialTab: RequestTab = RequestTab.Params,
+) {
+    if(request == null) {
         Box(
             modifier = modifier.fillMaxSize(),
             contentAlignment = Alignment.Center,
@@ -60,18 +71,7 @@ fun RequestSection(
         return
     }
 
-    RequestSectionContent(
-        request = editableRequest,
-        modifier = modifier,
-    )
-}
-
-@Composable
-private fun RequestSectionContent(
-    request: EditableHttpRequest,
-    modifier: Modifier = Modifier
-) {
-    var selectedTab by rememberSaveable { mutableStateOf(RequestTab.Params) }
+    var selectedTab by rememberSaveable { mutableStateOf(initialTab) }
 
     Column(
         modifier = modifier
@@ -215,7 +215,7 @@ private fun RawBodyEditor(
     )
 }
 
-private enum class RequestTab(val label: String) {
+internal enum class RequestTab(val label: String) {
     Params("Params"),
     Headers("Headers"),
     Body("Body"),

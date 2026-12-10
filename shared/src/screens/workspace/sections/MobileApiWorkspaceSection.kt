@@ -44,6 +44,7 @@ import com.techullurgy.dosthman.shared.screens.workspace.core.LocalRequestsTabsS
 import com.techullurgy.dosthman.shared.screens.workspace.viewmodels.HttpRequestSectionViewModel
 import com.techullurgy.dosthman.shared.screens.workspace.viewmodels.HttpRequestTabViewModel
 import com.techullurgy.dosthman.shared.screens.workspace.viewmodels.HttpResponseSectionViewModel
+import com.techullurgy.dosthman.shared.uimodels.EditableHttpRequest
 import com.techullurgy.dosthman.shared.uimodels.UiHttpResponse
 import kotlin.time.Clock
 import org.koin.compose.viewmodel.koinViewModel
@@ -53,7 +54,7 @@ private enum class MobileWorkspaceArea {
     SideBar, Main
 }
 
-private enum class MobileWorkspaceTab(val label: String) {
+internal enum class MobileWorkspaceTab(val label: String) {
     Request("Request"),
     Response("Response"),
 }
@@ -77,6 +78,75 @@ internal fun MobileApiWorkspaceSection(
 
     val selectedKey = requestsTabsSynchronizer.selectedTab
 
+    MobileWorkspaceLayout(
+        isSidebarOpen = isSidebarOpen,
+        onSidebarOpenChange = { isSidebarOpen = it },
+        sidebar = {
+            WorkspaceSidebar(
+                modifier = Modifier.fillMaxSize(),
+                onCloseTab = ::closeTab,
+                onSelectTabOverride = { key ->
+                    requestsTabsSynchronizer.openTab(key)
+                    isSidebarOpen = false
+                },
+            )
+        },
+        modifier = modifier,
+    ) {
+        if (selectedKey != null) {
+            val viewModelStoreOwner = rememberViewModelStoreOwner(
+                provider = requestTabsViewModelStoreProvider,
+                key = selectedKey,
+            )
+
+            requestTabsSaveableStateHolder.SaveableStateProvider(selectedKey) {
+                CompositionLocalProvider(LocalViewModelStoreOwner provides viewModelStoreOwner) {
+                    val requestViewModel = koinViewModel<HttpRequestSectionViewModel> {
+                        parametersOf(selectedKey)
+                    }
+                    val responseViewModel = koinViewModel<HttpResponseSectionViewModel> {
+                        parametersOf(selectedKey)
+                    }
+                    val tabViewModel = koinViewModel<HttpRequestTabViewModel> {
+                        parametersOf(selectedKey)
+                    }
+
+                    MobileTabWorkspace(
+                        requestViewModel = requestViewModel,
+                        responseViewModel = responseViewModel,
+                        tabViewModel = tabViewModel,
+                        onToggleSidebar = { isSidebarOpen = !isSidebarOpen },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
+        } else {
+            EmptyWorkspaceContent(
+                onNewRequest = {
+                    val newKey = "${Clock.System.now().toEpochMilliseconds()}"
+                    requestsTabsSynchronizer.openTab(newKey)
+                    isSidebarOpen = false
+                },
+                onOpenRequest = { requestKey ->
+                    requestsTabsSynchronizer.openTab(requestKey)
+                    isSidebarOpen = false
+                },
+                onToggleSidebar = { isSidebarOpen = !isSidebarOpen },
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+    }
+}
+
+/** Sidebar behind a sliding main layer: the compact (mobile) layout. */
+@Composable
+internal fun MobileWorkspaceLayout(
+    isSidebarOpen: Boolean,
+    onSidebarOpenChange: (Boolean) -> Unit,
+    sidebar: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    main: @Composable () -> Unit,
+) {
     Grid(
         config = {
             row(1f)
@@ -103,14 +173,7 @@ internal fun MobileApiWorkspaceSection(
                 .fillMaxHeight()
                 .fillMaxWidth(0.75f)
         ) {
-            WorkspaceSidebar(
-                modifier = Modifier.fillMaxSize(),
-                onCloseTab = ::closeTab,
-                onSelectTabOverride = { key ->
-                    requestsTabsSynchronizer.openTab(key)
-                    isSidebarOpen = false
-                },
-            )
+            sidebar()
         }
 
         // Front Layer: Main workspace section wrapped inside SlidingContainer (takes full size)
@@ -121,51 +184,10 @@ internal fun MobileApiWorkspaceSection(
         ) {
             SlidingContainer(
                 isOpen = isSidebarOpen,
-                onIsOpenChange = { isSidebarOpen = it },
+                onIsOpenChange = onSidebarOpenChange,
                 modifier = Modifier.fillMaxSize(),
             ) {
-                if (selectedKey != null) {
-                    val viewModelStoreOwner = rememberViewModelStoreOwner(
-                        provider = requestTabsViewModelStoreProvider,
-                        key = selectedKey,
-                    )
-
-                    requestTabsSaveableStateHolder.SaveableStateProvider(selectedKey) {
-                        CompositionLocalProvider(LocalViewModelStoreOwner provides viewModelStoreOwner) {
-                            val requestViewModel = koinViewModel<HttpRequestSectionViewModel> {
-                                parametersOf(selectedKey)
-                            }
-                            val responseViewModel = koinViewModel<HttpResponseSectionViewModel> {
-                                parametersOf(selectedKey)
-                            }
-                            val tabViewModel = koinViewModel<HttpRequestTabViewModel> {
-                                parametersOf(selectedKey)
-                            }
-
-                            MobileTabWorkspace(
-                                requestViewModel = requestViewModel,
-                                responseViewModel = responseViewModel,
-                                tabViewModel = tabViewModel,
-                                onToggleSidebar = { isSidebarOpen = !isSidebarOpen },
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                        }
-                    }
-                } else {
-                    EmptyWorkspaceContent(
-                        onNewRequest = {
-                            val newKey = "${Clock.System.now().toEpochMilliseconds()}"
-                            requestsTabsSynchronizer.openTab(newKey)
-                            isSidebarOpen = false
-                        },
-                        onOpenRequest = { requestKey ->
-                            requestsTabsSynchronizer.openTab(requestKey)
-                            isSidebarOpen = false
-                        },
-                        onToggleSidebar = { isSidebarOpen = !isSidebarOpen },
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
+                main()
             }
         }
     }
@@ -179,12 +201,42 @@ private fun MobileTabWorkspace(
     onToggleSidebar: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val editableRequest = requestViewModel.editableHttpRequest
-    var activeTab by rememberSaveable { mutableStateOf(MobileWorkspaceTab.Request) }
+    MobileTabWorkspaceContent(
+        editableRequest = requestViewModel.editableHttpRequest,
+        requestName = tabViewModel.savedRequestName,
+        onRenameRequest = { tabViewModel.saveName(it) },
+        isSending = requestViewModel.isSending,
+        isSaveable = tabViewModel.isSaveable,
+        onSend = { requestViewModel.send() },
+        onSave = { tabViewModel.save() },
+        response = responseViewModel.response,
+        isLoading = responseViewModel.isLoading,
+        onToggleSidebar = onToggleSidebar,
+        modifier = modifier,
+    )
+}
+
+/** Stateless body of one request tab in the compact (mobile) layout. */
+@Composable
+internal fun MobileTabWorkspaceContent(
+    editableRequest: EditableHttpRequest?,
+    requestName: String?,
+    onRenameRequest: (String) -> Unit,
+    isSending: Boolean,
+    isSaveable: Boolean,
+    onSend: () -> Unit,
+    onSave: () -> Unit,
+    response: UiHttpResponse?,
+    isLoading: Boolean,
+    onToggleSidebar: () -> Unit,
+    modifier: Modifier = Modifier,
+    initialTab: MobileWorkspaceTab = MobileWorkspaceTab.Request,
+) {
+    var activeTab by rememberSaveable { mutableStateOf(initialTab) }
 
     Column(modifier = modifier) {
         if (editableRequest != null) {
-            val requestName = tabViewModel.savedRequestName?.takeIf { it.isNotBlank() } ?: "Untitled Request"
+            val displayName = requestName?.takeIf { it.isNotBlank() } ?: "Untitled Request"
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -208,8 +260,8 @@ private fun MobileTabWorkspace(
                 }
 
                 EditableText(
-                    text = requestName,
-                    onTextChange = { tabViewModel.saveName(it) },
+                    text = displayName,
+                    onTextChange = onRenameRequest,
                     textStyle = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f),
                 )
@@ -218,13 +270,13 @@ private fun MobileTabWorkspace(
 
             WorkspaceUrlBar(
                 editableHttpRequest = editableRequest,
-                isSending = requestViewModel.isSending,
-                isSaveable = tabViewModel.isSaveable,
+                isSending = isSending,
+                isSaveable = isSaveable,
                 onSend = {
-                    requestViewModel.send()
+                    onSend()
                     activeTab = MobileWorkspaceTab.Response
                 },
-                onSave = { tabViewModel.save() },
+                onSave = onSave,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -241,10 +293,10 @@ private fun MobileTabWorkspace(
                         if (count > 0) "Request ($count)" else "Request"
                     }
                     MobileWorkspaceTab.Response -> {
-                        when (val resp = responseViewModel.response) {
+                        when (val resp = response) {
                             is UiHttpResponse.Data -> "Response (${resp.statusCode.code})"
                             is UiHttpResponse.Failure -> "Response (Error)"
-                            null -> if (responseViewModel.isLoading) "Response (...)" else "Response"
+                            null -> if (isLoading) "Response (...)" else "Response"
                         }
                     }
                 }
@@ -256,12 +308,12 @@ private fun MobileTabWorkspace(
 
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             when (activeTab) {
-                MobileWorkspaceTab.Request -> RequestSection(
-                    viewModel = requestViewModel,
+                MobileWorkspaceTab.Request -> RequestSectionContent(
+                    request = editableRequest,
                     modifier = Modifier.fillMaxSize(),
                 )
-                MobileWorkspaceTab.Response -> ResponseSection(
-                    viewModel = responseViewModel,
+                MobileWorkspaceTab.Response -> ResponseSectionContent(
+                    response = response,
                     modifier = Modifier.fillMaxSize(),
                 )
             }

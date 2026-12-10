@@ -43,6 +43,7 @@ internal fun WorkspaceTabBar(
     onCloseTab: (String) -> Unit,
     onAddTab: () -> Unit,
     modifier: Modifier = Modifier,
+    initialTitles: Map<String, String?> = emptyMap(),
 ) {
     Row(
         modifier = modifier
@@ -64,6 +65,7 @@ internal fun WorkspaceTabBar(
                         isSelected = tabKey == selectedTab,
                         onSelectTab = onSelectTab,
                         onCloseTab = onCloseTab,
+                        initialTitle = initialTitles[tabKey],
                     )
                 }
             }
@@ -104,10 +106,11 @@ private fun WorkspaceTabItem(
     isSelected: Boolean,
     onSelectTab: (String) -> Unit,
     onCloseTab: (String) -> Unit,
+    initialTitle: String? = null,
 ) {
     val storage = koinInject<HttpRequestPersistentStorage>()
     val coroutineScope = rememberCoroutineScope()
-    val savedName by storage.savedRequestName(tabKey).collectAsState(initial = null)
+    val savedName by storage.savedRequestName(tabKey).collectAsState(initial = initialTitle)
     val tabTitle = savedName?.takeIf { it.isNotBlank() } ?: "Tab $tabKey"
 
     val containerColor = if (isSelected) {

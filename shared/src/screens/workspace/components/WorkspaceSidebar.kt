@@ -55,6 +55,25 @@ internal fun WorkspaceSidebar(
     onCloseTab: ((String) -> Unit)? = null,
     onSelectTabOverride: ((String) -> Unit)? = null,
 ) {
+    val storage = koinInject<HttpRequestPersistentStorage>()
+    val savedRequests by storage.allSavedRequests().collectAsState(initial = emptyList())
+
+    WorkspaceSidebarContent(
+        savedRequests = savedRequests,
+        modifier = modifier,
+        onCloseTab = onCloseTab,
+        onSelectTabOverride = onSelectTabOverride,
+    )
+}
+
+/** Stateless body of [WorkspaceSidebar]; [savedRequests] is collected by the wrapper. */
+@Composable
+internal fun WorkspaceSidebarContent(
+    savedRequests: List<SavedHttpRequest>,
+    modifier: Modifier = Modifier,
+    onCloseTab: ((String) -> Unit)? = null,
+    onSelectTabOverride: ((String) -> Unit)? = null,
+) {
     val requestsTabsSynchronizer = LocalRequestsTabsSynchronizer.current
 
     val openedTabs = requestsTabsSynchronizer.openedTabs
@@ -73,9 +92,7 @@ internal fun WorkspaceSidebar(
         handleSelectTab(newKey)
     }
 
-    val storage = koinInject<HttpRequestPersistentStorage>()
     val draftStore = koinInject<HttpRequestDraftStore>()
-    val savedRequests by storage.allSavedRequests().collectAsState(initial = emptyList())
 
     val savedMap = remember(savedRequests) { savedRequests.associateBy { it.requestKey } }
 

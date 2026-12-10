@@ -195,12 +195,12 @@ jobs:
             if [ "$COUNT" -eq 0 ]; then
               echo "- No @Preview functions" >> "$NOTES"
             else
-              jq -r '.results[] |
-                if .imagePath then
-                  "- ✅ `" + .methodFqn + "`"
-                else
-                  "- ❌ `" + .methodFqn + "` — " + (((.issues // []) | map(.message) | first) // "render failed")
-                end' "$REPORT" >> "$NOTES"
+              # One line per preview function: how many of its parameterised renders succeeded.
+              jq -r '.results | group_by(.methodFqn)[] |
+                ([.[] | select(.imagePath)] | length) as $ok |
+                (if $ok == length then "✅" else "❌" end) + " `" + (.[0].methodFqn | split(".") | last) + "` — " + ($ok | tostring) + "/" + (length | tostring) + " rendered"' "$REPORT" | sed 's/^/- /' >> "$NOTES"
+              jq -r '.results[] | select(.imagePath | not) |
+                "  - ❌ `" + .methodFqn + "` — " + (((.issues // []) | map(.message) | first) // "render failed")' "$REPORT" >> "$NOTES"
             fi
             echo >> "$NOTES"
           done
@@ -209,6 +209,8 @@ jobs:
           echo "- **Rendered ${OK} of ${TOTAL} previews.**" >> "$NOTES"
           echo "count_ok=${OK}" >> "$GITHUB_OUTPUT"
           echo "count_total=${TOTAL}" >> "$GITHUB_OUTPUT"
+
+          echo "count_failed=$((TOTAL - OK))" >> "$GITHUB_OUTPUT"
 
           if [ "$OK" -eq 0 ]; then
             echo "::error::No previews were rendered"
@@ -219,6 +221,16 @@ jobs:
         run: |
           rm -f "${{ steps.names.outputs.zip }}"
           zip -r "${{ steps.names.outputs.zip }}" previews render-logs release-notes.md
+
+          # Every rendered preview must be inside the zip.
+          PNG_ON_DISK=$(find previews -name '*.png' | wc -l)
+          PNG_IN_ZIP=$(unzip -Z1 "${{ steps.names.outputs.zip }}" | grep -c '\.png$' || true)
+          echo "PNG files: ${PNG_ON_DISK} on disk, ${PNG_IN_ZIP} in ${{ steps.names.outputs.zip }}"
+          if [ "$PNG_ON_DISK" -ne "$PNG_IN_ZIP" ] || [ "$PNG_IN_ZIP" -ne "${{ steps.notes.outputs.count_ok }}" ]; then
+            echo "::error::Zip has ${PNG_IN_ZIP} PNGs, expected ${{ steps.notes.outputs.count_ok }}"
+            exit 1
+          fi
+          du -h "${{ steps.names.outputs.zip }}"
 
       - name: Create or update draft release
         run: |
@@ -234,3 +246,9 @@ jobs:
           fi
 
           gh release upload "$TAG" "$ZIP" apks/*.apk --clobber
+
+      - name: Fail if any preview did not render
+        if: ${{ always() && steps.notes.outputs.count_failed != '0' && steps.notes.outputs.count_failed != '' }}
+        run: |
+          echo "::error::${{ steps.notes.outputs.count_failed }} preview(s) failed to render; see the release notes for the list"
+          exit 1
