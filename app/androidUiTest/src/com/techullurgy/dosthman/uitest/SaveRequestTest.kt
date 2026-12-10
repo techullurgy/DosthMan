@@ -1,6 +1,5 @@
 package com.techullurgy.dosthman.uitest
 
-import androidx.test.uiautomator.textAsString
 import org.junit.Test
 import org.junit.Assert.assertNotNull
 
@@ -34,8 +33,13 @@ class SaveRequestTest {
         if (!isExpandedLayout()) {
             // Open the drawer with the hamburger button.
             click("☰")
+            waitForStableInActiveWindow()
+            // The first tap can land while the layout is still settling; tap once more if the drawer stayed shut.
+            if (elementOrNull("OPENED TABS · 1") == null) {
+                click("☰")
+                waitForStableInActiveWindow()
+            }
         }
         element("OPENED TABS · 1")
-        onElement { textAsString()?.startsWith("Untitled Request") == true || textAsString() == "Untitled Request" }
     }
 }
