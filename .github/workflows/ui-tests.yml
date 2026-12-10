@@ -27,7 +27,6 @@ jobs:
     env:
       ANDROID_HOME: ${{ github.workspace }}/.android-sdk
       ANDROID_SDK_ROOT: ${{ github.workspace }}/.android-sdk
-      EMULATOR_API: '34'
 
     steps:
       - name: Check out repository
@@ -62,18 +61,41 @@ jobs:
             "platforms;android-${COMPILE_SDK}" \
             "build-tools;${BUILD_TOOLS}" \
             "platform-tools" \
-            "emulator" \
-            "system-images;android-${EMULATOR_API};google_apis;x86_64"
+            "emulator"
 
       - name: Create and start the emulator
         run: |
+          ADB="$ANDROID_HOME/platform-tools/adb"
           android emulator create --list-profiles
+          # The Android CLI downloads the system image it needs for the profile.
           android emulator create medium_phone
-          android emulator list
           AVD=$(android emulator list | head -n 1 | awk '{print $1}')
-          echo "Starting ${AVD}"
-          android emulator start --headless --cold "${AVD}"
-          "$ANDROID_HOME/platform-tools/adb" devices
+          echo "AVD: ${AVD}"
+
+          started=false
+          for attempt in 1 2 3; do
+            echo "Starting ${AVD} (attempt ${attempt})"
+            if android emulator start --headless --cold "${AVD}"; then
+              # Wait until the framework finished booting and the device is online.
+              "$ADB" wait-for-device
+              for i in $(seq 1 60); do
+                [ "$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && started=true && break
+                sleep 5
+              done
+            fi
+            [ "$started" = true ] && break
+            echo "::warning::Emulator did not come up (attempt ${attempt})"
+            tail -n 40 "$HOME/.android/${AVD}/emulator.log" || true
+            android emulator stop "${AVD}" || true
+            sleep 5
+          done
+          [ "$started" = true ] || { echo "::error::Emulator failed to start"; exit 1; }
+
+          "$ADB" devices
+          "$ADB" shell getprop ro.build.version.sdk
+          # Keep the screen on and unlocked for UI automation.
+          "$ADB" shell settings put global stay_on_while_plugged_in 7
+          "$ADB" shell input keyevent 82
 
       - name: Run UiAutomator tests
         run: ./gradlew :app:androidUiTest:connectedDebugAndroidTest --no-daemon
