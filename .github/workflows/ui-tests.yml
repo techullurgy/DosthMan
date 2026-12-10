@@ -78,7 +78,15 @@ jobs:
       - name: Run UiAutomator tests
         run: ./gradlew :app:androidUiTest:connectedDebugAndroidTest --no-daemon
 
+      - name: Collect logcat
+        if: always()
+        run: |
+          mkdir -p ui-test-logs
+          "$ANDROID_HOME/platform-tools/adb" logcat -d -v threadtime > ui-test-logs/logcat.txt || true
+          "$ANDROID_HOME/platform-tools/adb" shell getprop ro.build.version.sdk > ui-test-logs/sdk.txt || true
+
       - name: Check that tests actually ran
+        if: always()
         run: |
           # A green run with zero tests would be vacuous: require executed test cases.
           RESULTS=$(find app/androidUiTest/build/outputs/androidTest-results -name '*.xml' 2>/dev/null)
@@ -95,6 +103,7 @@ jobs:
           path: |
             app/androidUiTest/build/reports/androidTests
             app/androidUiTest/build/outputs/androidTest-results
+            ui-test-logs
           if-no-files-found: warn
 
       - name: Stop the emulator
