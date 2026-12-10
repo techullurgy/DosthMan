@@ -93,9 +93,17 @@ jobs:
 
           "$ADB" devices
           "$ADB" shell getprop ro.build.version.sdk
-          # Keep the screen on and unlocked for UI automation.
+          # Keep the screen on and unlocked, and keep the shared CI emulator calm: no animations and no
+          # "System UI isn't responding" dialogs covering the app.
           "$ADB" shell settings put global stay_on_while_plugged_in 7
+          "$ADB" shell settings put global window_animation_scale 0
+          "$ADB" shell settings put global transition_animation_scale 0
+          "$ADB" shell settings put global animator_duration_scale 0
+          "$ADB" shell settings put global hide_error_dialogs 1
           "$ADB" shell input keyevent 82
+          # Give System UI and the launcher time to settle after the cold boot.
+          sleep 60
+          "$ADB" shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
 
       - name: Run UiAutomator tests
         run: ./gradlew :app:androidUiTest:connectedDebugAndroidTest --no-daemon

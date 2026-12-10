@@ -24,6 +24,7 @@ internal fun uiTest(block: UiAutomatorTestScope.() -> Unit) {
         ?.methodName ?: "test"
     uiAutomator {
         device.executeShellCommand("pm clear $APP_PACKAGE")
+        dismissSystemDialogs()
         startApp(APP_PACKAGE)
         try {
             block()
@@ -33,6 +34,14 @@ internal fun uiTest(block: UiAutomatorTestScope.() -> Unit) {
         } finally {
             device.executeShellCommand("am force-stop $APP_PACKAGE")
         }
+    }
+}
+
+/** A slow CI emulator can show "isn't responding" dialogs over the app; wait them out. */
+private fun UiAutomatorTestScope.dismissSystemDialogs() {
+    repeat(3) {
+        val wait = onElementOrNull(1_500) { textAsString() == "Wait" } ?: return
+        wait.click()
     }
 }
 
