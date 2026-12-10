@@ -123,9 +123,10 @@ jobs:
         if: always()
         run: |
           # A green run with zero tests would be vacuous: require executed test cases.
-          RESULTS=$(find app/androidUiTest/build/outputs/androidTest-results -name '*.xml' 2>/dev/null)
-          [ -n "$RESULTS" ] || { echo "::error::No test result files"; exit 1; }
-          TESTS=$(cat $RESULTS | grep -o '<testcase ' | wc -l)
+          # Result file names contain spaces and parentheses ("TEST-medium_phone(AVD) - 16.xml").
+          DIR=app/androidUiTest/build/outputs/androidTest-results
+          [ -n "$(find "$DIR" -name '*.xml' 2>/dev/null)" ] || { echo "::error::No test result files"; exit 1; }
+          TESTS=$(find "$DIR" -name '*.xml' -exec cat {} + | grep -o '<testcase ' | wc -l)
           echo "Executed test cases: ${TESTS}"
           [ "$TESTS" -gt 0 ] || { echo "::error::0 tests were executed"; exit 1; }
 
