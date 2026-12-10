@@ -1,0 +1,93 @@
+name: UI Tests
+
+# Runs the UiAutomator tests in :app:androidUiTest (a com.android.test module) against the debug app
+# on a headless emulator. The SDK, the system image and the emulator all come from the Android CLI.
+# Same trigger approach as previews.yml.
+
+on:
+  push:
+    branches-ignore:
+      - main
+    paths:
+      - '**/src*/**/*.kt'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ui-tests-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  ui-tests:
+    name: UiAutomator tests (${{ github.ref_name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ANDROID_HOME: ${{ github.workspace }}/.android-sdk
+      ANDROID_SDK_ROOT: ${{ github.workspace }}/.android-sdk
+      EMULATOR_API: '34'
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Android CLI
+        run: |
+          curl -fsSL https://dl.google.com/android/cli/latest/linux_x86_64/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Install Android SDK, emulator and system image
+        run: |
+          android --version
+          COMPILE_SDK=$(sed -n 's/^android-compile-sdk = "\(.*\)"/\1/p' libs.versions.toml)
+          BUILD_TOOLS=$(sed -n 's/^android-build-tools = "\(.*\)"/\1/p' libs.versions.toml)
+          android sdk install \
+            "platforms;android-${COMPILE_SDK}" \
+            "build-tools;${BUILD_TOOLS}" \
+            "platform-tools" \
+            "emulator" \
+            "system-images;android-${EMULATOR_API};google_apis;x86_64"
+
+      - name: Create and start the emulator
+        run: |
+          android emulator create --list-profiles
+          android emulator create phone
+          android emulator list
+          AVD=$(android emulator list | head -n 1 | awk '{print $1}')
+          echo "Starting ${AVD}"
+          android emulator start --headless --cold "${AVD}"
+          "$ANDROID_HOME/platform-tools/adb" devices
+
+      - name: Run UiAutomator tests
+        run: ./gradlew :app:androidUiTest:connectedDebugAndroidTest --no-daemon
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-test-reports
+          path: |
+            app/androidUiTest/build/reports/androidTests
+            app/androidUiTest/build/outputs/androidTest-results
+          if-no-files-found: warn
+
+      - name: Stop the emulator
+        if: always()
+        run: android emulator stop "$(android emulator list | head -n 1 | awk '{print $1}')" || true

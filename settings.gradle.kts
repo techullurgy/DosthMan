@@ -24,5 +24,6 @@ rootProject.name = "DosthMan"
 include(":core")
 include(":shared")
 include(":app:androidApp")
+include(":app:androidUiTest")
 include(":app:desktopApp")
 include(":app:iosApp")
