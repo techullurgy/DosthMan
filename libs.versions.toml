@@ -1,4 +1,6 @@
 [versions]
+# Version of the DosthMan app itself (installers, release assets). Must be >= 1.0.0 for macOS.
+app-version = "1.0.0"
 # Build toolchain. Gradle reads every value below through the version catalog.
 kotlin = "2.5.0"
 ksp = "2.3.15"

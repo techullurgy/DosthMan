@@ -44,7 +44,7 @@ jobs:
             echo "safe=${SAFE}"
             echo "tag=previews-${SAFE}"
             echo "zip=Previews-${SAFE}.zip"
-            echo "release=Previews-${BRANCH}"
+            echo "release=DosthMan ${BRANCH}"
           } >> "$GITHUB_OUTPUT"
 
       - name: Set up Java
@@ -238,12 +238,9 @@ jobs:
           RELEASE="${{ steps.names.outputs.release }}"
           ZIP="${{ steps.names.outputs.zip }}"
 
-          if gh release list --limit 200 --json tagName --jq '.[].tagName' | grep -qx "$TAG"; then
-            gh release edit "$TAG" --draft --title "$RELEASE" --notes-file release-notes.md
-          else
-            gh release create "$TAG" --draft --title "$RELEASE" \
-              --notes-file release-notes.md --target "$GITHUB_SHA"
-          fi
+          .github/scripts/ensure-release.sh "$TAG" "$RELEASE" "$GITHUB_SHA"
+          # The previews notes describe the renders; they replace the placeholder notes.
+          gh release edit "$TAG" --notes-file release-notes.md
 
           gh release upload "$TAG" "$ZIP" apks/*.apk --clobber
 
