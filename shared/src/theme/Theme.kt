@@ -15,7 +15,7 @@ fun DosthManTheme(
 ) {
     MaterialTheme(
         colorScheme = if (darkTheme) DosthManDarkColorScheme else DosthManLightColorScheme,
-        typography = DosthManTypography,
+        typography = dosthManTypography(),
         shapes = DosthManShapes,
     ) {
         val textFieldColors = OutlinedTextFieldDefaults.colors(
