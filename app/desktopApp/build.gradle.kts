@@ -30,8 +30,11 @@ compose.desktop {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "DosthMan"
             packageVersion = libs.versions.app.version.get()
-            // The runtime image is built with jlink; keep every module so Ktor, Room and Swing just work.
-            includeAllModules = true
+            // Modules the jlink runtime image needs beyond the defaults (Ktor, SQLite, Swing, logging).
+            modules(
+                "java.instrument", "java.management", "java.naming", "java.net.http",
+                "java.sql", "jdk.unsupported", "jdk.crypto.ec", "jdk.management",
+            )
             linux { iconFile.set(project.file("resources/icon.png")) }
         }
     }
