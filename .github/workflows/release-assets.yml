@@ -9,7 +9,7 @@ on:
     paths:
       - '**/src*/**/*.kt'
       - '.github/workflows/release-assets.yml'
-      - '.github/scripts/ensure-release.sh'
+      - '.github/scripts/*.sh'
       - 'app/desktopApp/build.gradle.kts'
   workflow_dispatch:
 
@@ -87,8 +87,8 @@ jobs:
           echo "file=${OUT}" >> "$GITHUB_OUTPUT"
       - name: Attach to the draft release
         run: |
-          .github/scripts/ensure-release.sh "${{ needs.names.outputs.tag }}" "${{ needs.names.outputs.release }}" "$GITHUB_SHA"
-          gh release upload "${{ needs.names.outputs.tag }}" "${{ steps.pkg.outputs.file }}" --clobber
+          ID=$(.github/scripts/ensure-release.sh "${{ needs.names.outputs.tag }}" "${{ needs.names.outputs.release }}" "$GITHUB_SHA")
+          .github/scripts/upload-asset.sh "$ID" "${{ steps.pkg.outputs.file }}"
 
   ios-simulator:
     name: iOS simulator debug app
@@ -127,5 +127,5 @@ jobs:
           echo "file=${OUT}" >> "$GITHUB_OUTPUT"
       - name: Attach to the draft release
         run: |
-          .github/scripts/ensure-release.sh "${{ needs.names.outputs.tag }}" "${{ needs.names.outputs.release }}" "$GITHUB_SHA"
-          gh release upload "${{ needs.names.outputs.tag }}" "${{ steps.pkg.outputs.file }}" --clobber
+          ID=$(.github/scripts/ensure-release.sh "${{ needs.names.outputs.tag }}" "${{ needs.names.outputs.release }}" "$GITHUB_SHA")
+          .github/scripts/upload-asset.sh "$ID" "${{ steps.pkg.outputs.file }}"

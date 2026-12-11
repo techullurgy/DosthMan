@@ -238,11 +238,10 @@ jobs:
           RELEASE="${{ steps.names.outputs.release }}"
           ZIP="${{ steps.names.outputs.zip }}"
 
-          .github/scripts/ensure-release.sh "$TAG" "$RELEASE" "$GITHUB_SHA"
+          ID=$(.github/scripts/ensure-release.sh "$TAG" "$RELEASE" "$GITHUB_SHA")
           # The previews notes describe the renders; they replace the placeholder notes.
-          gh release edit "$TAG" --notes-file release-notes.md
-
-          gh release upload "$TAG" "$ZIP" apks/*.apk --clobber
+          gh api -X PATCH "repos/${GITHUB_REPOSITORY}/releases/${ID}" -F body=@release-notes.md > /dev/null
+          .github/scripts/upload-asset.sh "$ID" "$ZIP" apks/*.apk
 
       - name: Fail if any preview did not render
         if: ${{ always() && steps.notes.outputs.count_failed != '0' && steps.notes.outputs.count_failed != '' }}
