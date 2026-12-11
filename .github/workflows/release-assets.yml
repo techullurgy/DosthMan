@@ -8,6 +8,9 @@ on:
       - main
     paths:
       - '**/src*/**/*.kt'
+      - '.github/workflows/release-assets.yml'
+      - '.github/scripts/ensure-release.sh'
+      - 'app/desktopApp/build.gradle.kts'
   workflow_dispatch:
 
 permissions:
