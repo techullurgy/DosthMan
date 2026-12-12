@@ -1,0 +1,12 @@
+# Copy to settings.local.properties to load only part of the build. The file is gitignored; without it every module
+# is included (what CI's Android jobs and fresh clones get).
+#
+# Only these modules are included, plus every module they depend on (project(":…") and targetProjectPath references
+# in their build.gradle.kts). Separate names with commas and/or spaces.
+# Modules: core, shared, androidApp, androidUiTest, desktopApp, iosApp
+#
+#   desktopApp      -> desktopApp + shared + core
+#   iosApp          -> iosApp + shared + core
+#   androidApp      -> androidApp + shared + core
+#   androidUiTest   -> androidUiTest + androidApp + shared + core
+modules=desktopApp

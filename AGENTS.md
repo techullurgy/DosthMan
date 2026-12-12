@@ -7,6 +7,8 @@ This project builds with Gradle. Use `./gradlew` from the repository root.
 - Run JVM tests: `./gradlew :core:jvmTest :shared:jvmTest`
 - Build the iOS framework (macOS only): `./gradlew :app:iosApp:linkDebugFrameworkIosSimulatorArm64`
 
+To load only part of the build, copy `settings.local.properties.example` to `settings.local.properties` (gitignored); see `knowledge-base/build.md`.
+
 Versions live in `libs.versions.toml`. Change a version there, never in a build script.
 
 ## UI Development

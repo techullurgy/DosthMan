@@ -70,6 +70,8 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
+      - name: Load only the modules this job needs
+        run: echo "modules=desktopApp" > settings.local.properties
       - name: Install packaging tools (Linux)
         if: matrix.os == 'ubuntu-latest'
         run: sudo apt-get update && sudo apt-get install -y fakeroot
@@ -102,6 +104,8 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
+      - name: Load only the modules this job needs
+        run: echo "modules=iosApp" > settings.local.properties
       - name: Build the simulator app
         run: |
           xcodebuild \

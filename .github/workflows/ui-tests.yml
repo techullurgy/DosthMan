@@ -105,6 +105,9 @@ jobs:
           sleep 60
           "$ADB" shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
 
+      - name: Load only the modules this job needs
+        run: echo "modules=androidUiTest" > settings.local.properties
+
       - name: Run UiAutomator tests
         run: ./gradlew :app:androidUiTest:connectedDebugAndroidTest --no-daemon
 

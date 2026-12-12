@@ -18,3 +18,5 @@ xcuserdata
 /.mcp.json
 temp
 .DS_Store
+# Personal module selection for settings.gradle.kts (see settings.local.properties.example)
+*.local.properties
